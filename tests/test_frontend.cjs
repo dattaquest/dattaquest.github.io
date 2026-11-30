@@ -86,15 +86,24 @@ async function test(name, callback) { await callback(); passed++; console.log('O
 
   await test('prestador 114195: ejemplo solicitado y sin metadatos ni aviso', async () => {
     const dataset = JSON.parse(fs.readFileSync(path.join(root, 'otros-servicios/prestadores/data/asignaciones.json'), 'utf8'));
-    let url;
-    const h = harness('prestadores', {fetch: async value => { url = value; return json(dataset); }});
+    const modalities = JSON.parse(fs.readFileSync(path.join(root, 'otros-servicios/prestadores/data/modalidades.json'), 'utf8'));
+    const urls = [];
+    const h = harness('prestadores', {fetch: async value => {
+      urls.push(value);
+      return json(value === './data/modalidades.json' ? modalities : dataset);
+    }});
     await h.submit('11 4195 0000');
-    assert.equal(url, './data/asignaciones.json');
+    assert.equal(urls[0], './data/asignaciones.json');
+    if (dataset.bloques.find(row => row[0] === '114195').length < 6) assert.equal(urls[1], './data/modalidades.json');
     assert.equal(h.elements.dqResult.children[0].textContent, 'Prestador ORIGINAL: COMPAÑIA DE RADIOCOMUNICACIONES MOVILES S.A.');
     assert.deepEqual(fields(h.elements.dqResult), [
-      ['Marca comercial asociada: ', 'Personal.'], ['Bloque: ', '114195'], ['Servicio registrado: ', 'SRMC'],
+      ['Marca comercial asociada: ', 'Personal.'], ['Modalidad: ', 'CPP (Calling Party Pays)'], ['Bloque: ', '114195'], ['Servicio registrado: ', 'SRMC'],
       ['Área cabecera: ', 'AMBA'], ['Resolución: ', 'SC 110/00']
     ]);
+    const logo = h.elements.dqResult.children[1].children[0].children[1].children[0];
+    assert.equal(logo.src, '../../personal.png');
+    assert.equal(logo.width, 32);
+    assert.equal(logo.height, 32);
     assert.doesNotMatch(h.elements.dqResult.textContent, /Fuente:|Base |portabilidad|línea está activa/);
     assert.equal(h.elements.dqCurrent.classList.contains('is-visible'), false);
   });
@@ -102,8 +111,8 @@ async function test(name, callback) { await callback(); passed++; console.log('O
   await test('marcas conocidas, coincidencia más larga y limpieza de prestador actual', async () => {
     const dataset = {bloques: [
       ['11', 'ASIGNACIÓN GENÉRICA', '', '', ''],
-      ['111111', 'TELEFONICA MOVILES ARGENTINA S.A.', 'PCS', 'AMBA', 'TEST'],
-      ['112222', 'AMX ARGENTINA S.A.', 'PCS', 'AMBA', 'TEST'],
+      ['111111', 'TELEFONICA MOVILES ARGENTINA S.A.', 'PCS', 'AMBA', 'TEST', 'MPP'],
+      ['112222', 'AMX ARGENTINA S.A.', 'PCS', 'AMBA', 'TEST', 'BASICA'],
       ['113333', '<img src=x onerror=alert(1)>', '', '', '']
     ]};
     let current = true;
@@ -113,6 +122,8 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     }});
     await h.submit('1111110000');
     assert.equal(fields(h.elements.dqResult)[0][1], 'Movistar.');
+    assert.equal(fields(h.elements.dqResult)[1][1], 'MPP (Mobile Party Pays)');
+    assert.equal(h.elements.dqResult.children[1].children[0].children[1].children[0].src, '../../movistar.png');
     assert.equal(h.elements.dqCurrent.classList.contains('is-visible'), true);
     await h.submit('incorrecto');
     assert.equal(h.elements.dqCurrent.textContent, '');
@@ -120,10 +131,13 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     current = false;
     await h.submit('1122220000');
     assert.equal(fields(h.elements.dqResult)[0][1], 'Claro.');
+    assert.equal(fields(h.elements.dqResult)[1][1], 'Básica');
+    assert.equal(h.elements.dqResult.children[1].children[0].children[1].children[0].src, '../../claro.png');
     assert.equal(h.elements.dqCurrent.classList.contains('is-visible'), false);
     await h.submit('1133330000');
     assert.match(h.elements.dqResult.children[0].textContent, /<img src=x onerror=alert\(1\)>/);
-    assert.equal(fields(h.elements.dqResult)[0][0], 'Bloque: ');
+    assert.deepEqual(fields(h.elements.dqResult)[0], ['Modalidad: ', 'Sin información']);
+    assert.equal(fields(h.elements.dqResult)[1][0], 'Bloque: ');
   });
 
   await test('CUIT verificado, fecha y datos mínimos de la fuente fiscal', async () => {
