@@ -3,3 +3,6 @@
 /* La marca histórica se identifica debajo del nombre legal del prestador. */
 .dq-result .dq-prestador-marca{margin:3px 0 13px;line-height:1.6;color:#f6e8c9}
 .dq-result .dq-prestador-marca b{color:#fff;font-weight:700}
+
+/* Icono local junto al nombre comercial, sin modificar los estilos compartidos. */
+#dqResult .dq-brand-logo{display:inline-block;width:32px;height:32px;max-width:32px;max-height:32px;object-fit:contain;vertical-align:middle;margin-left:8px}
