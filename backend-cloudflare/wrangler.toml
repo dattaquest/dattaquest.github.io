@@ -7,10 +7,13 @@ workers_dev = true
 ALLOWED_ORIGIN = "https://dattaquest.github.io"
 CUIL_PROVIDER = "afipsdk"
 RADICACION_PROVIDER = "chasis"
+PATENTES_PROVIDER = "clasificar"
 # Elegir un cupo antes de activar: 0 mantiene la ruta cerrada.
 CUIL_DAILY_LIMIT = "0"
 RADICACION_DAILY_LIMIT = "0"
 OTHER_DAILY_LIMIT = "0"
+# Plan Free: hasta 6 consultas al día (186 por mes de 31 días).
+PATENTES_DAILY_LIMIT = "0"
 
 [[ratelimits]]
 name = "REQUEST_LIMITER"

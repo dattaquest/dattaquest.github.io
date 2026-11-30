@@ -1,6 +1,6 @@
 /* Cupo global y atómico. Persiste contadores y hashes temporales de solicitudes;
  * nunca UUID originales, documentos, patentes, resultados ni direcciones IP. */
-const variables = { cuil: 'CUIL_DAILY_LIMIT', radicacion: 'RADICACION_DAILY_LIMIT', prestadores: 'OTHER_DAILY_LIMIT', 'imei/estado': 'OTHER_DAILY_LIMIT' };
+const variables = { cuil: 'CUIL_DAILY_LIMIT', radicacion: 'RADICACION_DAILY_LIMIT', 'informacion-patentes': 'PATENTES_DAILY_LIMIT', prestadores: 'OTHER_DAILY_LIMIT', 'imei/estado': 'OTHER_DAILY_LIMIT' };
 const REQUEST_TTL_MS = 300000;
 const EXPIRY_PREFIX = 'request-expiry:';
 const expiryKey = timestamp => EXPIRY_PREFIX + String(timestamp).padStart(16, '0') + ':';

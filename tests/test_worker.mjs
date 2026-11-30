@@ -182,10 +182,11 @@ test('status v9 distingue configuración pendiente de lista para verificar, sin 
   const data = await response.json();
   assert.deepEqual(data, {
     version: 9,
-    servicios: { cuil: true, radicacion: true, prestadores: false, 'imei/estado': false },
+    servicios: { cuil: true, radicacion: true, 'informacion-patentes': false, prestadores: false, 'imei/estado': false },
     diagnostico: {
       cuil: { configuracionCompleta: true, estado: 'listo_para_verificar' },
       radicacion: { configuracionCompleta: true, estado: 'listo_para_verificar' },
+      'informacion-patentes': { configuracionCompleta: false, estado: 'configuracion_requerida' },
       prestadores: { configuracionCompleta: false, estado: 'configuracion_requerida' },
       'imei/estado': { configuracionCompleta: false, estado: 'configuracion_requerida' },
     },
@@ -336,4 +337,21 @@ test('cupo diario devuelve el tiempo restante y habilita el próximo intento al 
   assert.equal((await worker.fetch(request('radicacion', { patente: 'AB123CD', requestId: NEXT_REQUEST_ID }), env)).status, 200);
   assert.deepEqual(data.get('radicacion'), { date: '2026-11-23', count: 1 });
   assert.equal(calls.length, 2);
+});
+
+
+test('Información de patentes: sólo consulta básica y sin datos personales', async () => {
+ const calls = [];
+ const worker = createWorker({fetchImpl:async(url,init)=>{
+   calls.push({url,init});
+   return json({success:true,found:true,data:{plate:'AB123CD',make:'RENAULT',model:'MODELO DE PRUEBA',year:2020,owner:'NO PUBLICAR'}});
+ }});
+ const env=environment({PATENTES_PROVIDER:'clasificar',PATENTES_DAILY_LIMIT:'6',CLASIFICAR_API_KEY:'fixture-key'});
+ const response=await worker.fetch(request('informacion-patentes',{patente:'AB123CD'}),env);
+ assert.equal(response.status,200);
+ assert.deepEqual(await response.json(),{verificado:true,patente:'AB123CD',marca:'RENAULT',modelo:'MODELO DE PRUEBA',version:null,anio:2020});
+ assert.equal(calls.length,1);assert.equal(calls[0].url,'https://api.clasific.ar/v2/vehicles/AB123CD');
+ assert.equal(calls[0].init.headers['x-api-key'],'fixture-key');
+ const blocked=await worker.fetch(request('informacion-patentes',{patente:'AB123CD'}),{...env,PATENTES_DAILY_LIMIT:'7'});
+ assert.equal(blocked.status,503);assert.equal(calls.length,1);
 });

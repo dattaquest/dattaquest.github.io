@@ -1,12 +1,14 @@
 /* DattaQuest. Las credenciales y la comunicación con proveedores viven en el servidor. */
 import { consultarCuilAfipSdk } from './proveedores/afipsdk-cuil.mjs';
 import { consultarRadicacionChasis } from './proveedores/chasis-radicacion.mjs';
+import { consultarInformacionPatente } from './proveedores/clasificar-patentes.mjs';
 import { argentinaQuotaWindow } from './cuotas.mjs';
 export { ConsultaQuota } from './cuotas.mjs';
 
 const services = {
   cuil: { name: 'dni', pattern: /^\d{7,8}$/ },
   radicacion: { name: 'patente', pattern: /^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2})$/ },
+  'informacion-patentes': { name: 'patente', pattern: /^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2})$/ },
   prestadores: { name: 'numero', pattern: /^\d{10}$/, variable: 'UPSTREAM_PRESTADORES_URL' },
   'imei/estado': { name: 'imei', pattern: /^\d{15}$/, variable: 'UPSTREAM_IMEI_URL' },
 };
@@ -22,6 +24,7 @@ function configured(route, env) {
   if (route === 'cuil') return env.CUIL_PROVIDER === 'afipsdk' &&
     ['AFIPSDK_ACCESS_TOKEN', 'ARCA_CUIT_REPRESENTADA', 'ARCA_CERT', 'ARCA_KEY'].every(key => has(env[key])) && positiveLimit(env.CUIL_DAILY_LIMIT);
   if (route === 'radicacion') return env.RADICACION_PROVIDER === 'chasis' && has(env.CHASIS_API_KEY) && positiveLimit(env.RADICACION_DAILY_LIMIT);
+  if (route === 'informacion-patentes') return env.PATENTES_PROVIDER === 'clasificar' && has(env.CLASIFICAR_API_KEY) && positiveLimit(env.PATENTES_DAILY_LIMIT) && Number(env.PATENTES_DAILY_LIMIT) <= 6;
   return httpsEndpoint(env[services[route].variable]) && positiveLimit(env.OTHER_DAILY_LIMIT);
 }
 function protectedService(env) {
@@ -135,6 +138,8 @@ export function createWorker({ fetchImpl = (...args) => fetch(...args) } = {}) {
           cert: env.ARCA_CERT, key: env.ARCA_KEY, fetchImpl, signal: controller.signal });
         else if (path === 'radicacion') output = await consultarRadicacionChasis({ patente: input,
           apiKey: env.CHASIS_API_KEY, fetchImpl, signal: controller.signal });
+        else if (path === 'informacion-patentes') output = await consultarInformacionPatente({ patente: input,
+          apiKey: env.CLASIFICAR_API_KEY, fetchImpl, signal: controller.signal });
         else output = await optionalProvider(path, input, env, fetchImpl, controller.signal);
         return reply(200, output, cors);
       } catch (error) {
