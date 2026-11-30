@@ -100,6 +100,7 @@ def parse_source(file, source_url, min_filas=1000):
         localidad = re.sub(r'\s+', ' ',g('LOCALIDAD')).strip()
         servicio = re.sub(r'\s+', ' ',g('SERVICIO')).strip()
         res = re.sub(r'\s+', ' ',g('RESOLUCION')).strip()
+        modalidad = re.sub(r'\s+', ' ',g('MODALIDAD')).strip()
         if not operador or not localidad:
             warnings.append(f'Fila {lineno}: operador o localidad vacío')
             ignored += 1
@@ -110,7 +111,7 @@ def parse_source(file, source_url, min_filas=1000):
             if old[1] != operador:
                 warnings.append(f'Fila {lineno}: prefijo duplicado con operadores distintos ({key})')
             continue
-        assignments[key] = [key,operador,servicio,localidad,res,area]
+        assignments[key] = [key,operador,servicio,localidad,res,modalidad]
         # ENACOM publica localidad CABECERA, no necesariamente localidad precisa de cada abonado.
         if area not in areas:
             areas[area] = localidad
@@ -121,7 +122,7 @@ def parse_source(file, source_url, min_filas=1000):
         raise ValueError(f'Se detectaron solo {len(assignments)} bloques y {len(areas)} áreas; no se reemplazó la base. Revisá si es el archivo oficial completo.')
     if len(warnings) > 500:
         raise ValueError('Demasiadas inconsistencias en el archivo; no se publica la base')
-    assignments_out = [r[:5] for r in sorted(assignments.values(), key=lambda r:(len(r[0]),r[0]))]
+    assignments_out = sorted(assignments.values(), key=lambda r:(len(r[0]),r[0]))
     prefixes_out = []
     for area, locality in sorted(areas.items(),key=lambda i:(len(i[0]),i[0])):
         old = old_areas.get(area,{})
