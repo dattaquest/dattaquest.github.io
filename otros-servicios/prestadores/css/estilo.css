@@ -7,8 +7,8 @@
 /* Icono local junto al nombre comercial, sin modificar los estilos compartidos. */
 #dqResult .dq-brand-logo{
   display:inline-block;
-  width:28px;
-  height:28px;
+  width:24px;
+  height:24px;
   max-width:28px;
   max-height:28px;
   object-fit:contain;
@@ -16,5 +16,5 @@
   margin-left:6px;
   opacity:.9;
   position:relative;
-  top:-1px;
+  top:-2px;
 }
