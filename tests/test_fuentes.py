@@ -19,12 +19,14 @@ class FuenteTests(unittest.TestCase):
    file=pathlib.Path(d)/'enacom_ejemplo_simulado.csv'
    file.write_text('OPERADOR;SERVICIO;MODALIDAD;LOCALIDAD;INDICATIVO;BLOQUE;RESOLUCION;FECHA\n'
                    'EMPRESA PRUEBA;PCS;CPP;AMBA;11;4321;TEST 1;45900\n'
-                   'OTRA EMPRESA PRUEBA;SBT;CPP;LA PLATA;221;480;TEST 2;45900\n'
-                   'EMPRESA PRUEBA;PCS;CPP;AMBA;11;4322;TEST 3;45900\n',encoding='utf-8')
+                   'OTRA EMPRESA PRUEBA;SBT;BASICA;LA PLATA;221;480;TEST 2;45900\n'
+                   'EMPRESA PRUEBA;PCS;MPP;AMBA;11;4322;TEST 3;45900\n',encoding='utf-8')
    blocks,prefixes,meta,ignored,warnings=imp.parse_source(file,'https://www.enacom.gob.ar/asignaciones-a-la-fecha_p445',min_filas=2)
    self.assertEqual(meta['bloques'],3)
    self.assertEqual(meta['indicativos'],2)
-   self.assertIn(['114321','EMPRESA PRUEBA','PCS','AMBA','TEST 1'],blocks['bloques'])
+   self.assertIn(['114321','EMPRESA PRUEBA','PCS','AMBA','TEST 1','CPP'],blocks['bloques'])
+   self.assertIn(['221480','OTRA EMPRESA PRUEBA','SBT','LA PLATA','TEST 2','BASICA'],blocks['bloques'])
+   self.assertIn(['114322','EMPRESA PRUEBA','PCS','AMBA','TEST 3','MPP'],blocks['bloques'])
    self.assertEqual(len(meta['sha256']),64)
    self.assertEqual(ignored,0)
 
