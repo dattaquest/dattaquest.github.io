@@ -152,8 +152,14 @@ async function simpleForm(page) {
   await submit(page, '11 4195 0000');
   await visibleResult(page, 'success');
   assert.equal(await page.locator('#dqResult > strong').textContent(), 'Prestador ORIGINAL: COMPAÑIA DE RADIOCOMUNICACIONES MOVILES S.A.');
-  assert.deepEqual(await rows(page), [['Marca comercial asociada: ', 'Personal.'], ['Bloque: ', '114195'],
+  assert.deepEqual(await rows(page), [['Marca comercial asociada: ', 'Personal.'], ['Modalidad: ', 'CPP (Calling Party Pays)'], ['Bloque: ', '114195'],
     ['Servicio registrado: ', 'SRMC'], ['Área cabecera: ', 'AMBA'], ['Resolución: ', 'SC 110/00']]);
+  const brandLogo = page.locator('#dqResult .dq-brand-logo');
+  await brandLogo.waitFor({state: 'visible'});
+  await page.waitForFunction(() => {const img = document.querySelector('#dqResult .dq-brand-logo'); return img && img.complete && img.naturalWidth > 0;});
+  const logoBox = await brandLogo.boundingBox();
+  assert.equal(logoBox.width, 32);
+  assert.equal(logoBox.height, 32);
   assert.doesNotMatch(await page.locator('#dqResult').textContent(), /Fuente:|Base |portabilidad|línea está activa/);
   assert.equal(await page.locator('#dqCurrent').isVisible(), false);
   await page.screenshot({path: path.join(output, 'prestador-desktop.png'), fullPage: true});
