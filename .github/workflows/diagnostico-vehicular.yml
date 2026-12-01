@@ -9,41 +9,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Comprobar catálogo público DKAN de Rosario
+      - name: Verificar accesibilidad de fuentes públicas sin consultas de terceros
         run: |
           python - <<'PY'
-          import urllib.request, json, csv, io
-          from urllib.parse import urlparse
-          root='https://datosabiertos.rosario.gob.ar'
-          def get(url):
-              with urllib.request.urlopen(url,timeout=15) as r:
-                  return r.read(10000000)
-          try:
-              raw=json.loads(get(root+'/api/1/metastore/schemas/dataset/items'))
-              print('CATALOGO',type(raw).__name__,len(raw),list(raw)[:5] if isinstance(raw,dict) else '')
-              if isinstance(raw,dict): raw=raw.get('results') or raw.get('data') or raw.get('dataset') or []
-              for item in raw:
-                  if isinstance(item,str): continue
-                  title=item.get('title','')
-                  if title.lower() not in ['taxis habilitados','remises habilitados','transportes escolares habilitados','transportes especiales habilitados','transportes especiales accesibles habilitados']: continue
-                  print('DATASET',json.dumps({k:item.get(k) for k in ('identifier','title','modified','license','accessLevel','distribution')},ensure_ascii=True)[:5000])
-                  for d in item.get('distribution',[]):
-                      u=d.get('downloadURL','')
-                      if urlparse(u).scheme!='https' or not urlparse(u).hostname.endswith('.rosario.gob.ar'): continue
-                      try:
-                          data=get(u)
-                          for enc in ['utf-8-sig','cp1252']:
-                              try: body=data.decode(enc);break
-                              except UnicodeDecodeError: pass
-                          dialect=csv.Sniffer().sniff(body[:5000],delimiters=',;\t|')
-                          rows=csv.reader(io.StringIO(body),dialect)
-                          print('HEADERS',next(rows)); print('ROWS',sum(1 for _ in rows))
-                      except Exception as e: print('CSV_ERROR',type(e).__name__,str(e)[:150])
-          except Exception as e:
-              print('ERROR',type(e).__name__,str(e)[:200])
-          for dataset_id in ['bfb7a709-fc9e-492d-8f02-17b3d03be554','b3487254-8fc7-4af6-b4b5-615a3564dda9']:
+          import urllib.request,re,concurrent.futures,json
+          from html.parser import HTMLParser
+          urls={
+          'CNRT':'https://consultapme.cnrt.gob.ar/consulta_vehiculos_habilitados',
+          'CNRT_SERVICIOS':'https://servicios.cnrt.gob.ar/vehiculos-habilitados/1',
+          'ROSARIO':'https://datosabiertos.rosario.gob.ar/api/1/metastore/schemas/dataset/items/bfb7a709-fc9e-492d-8f02-17b3d03be554',
+          'ROSARIO_DATOS':'https://datos.rosario.gob.ar/movilidad/taxis-y-remises/taxis',
+          'ROSARIO_CATALOGO':'https://datosabiertos.rosario.gob.ar/data.json',
+          }
+          class Meta(HTMLParser):
+              def __init__(self):super().__init__();self.meta=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='form':self.meta.append((t,{k:a[k] for k in ('action','method','id','name') if k in a}))
+                  if t in ('input','select','button'):self.meta.append((t,{k:a[k] for k in ('type','id','name') if k in a}))
+                  if t=='script' and a.get('src'):self.meta.append(('script',a['src']))
+                  if t=='a' and any(x in a.get('href','').lower() for x in ('csv','dataset','recurso')):self.meta.append(('link',a['href']))
+          def check(it):
+              name,url=it
               try:
-                  item=json.loads(get(root+'/api/1/metastore/schemas/dataset/items/'+dataset_id))
-                  print('INDIVIDUAL',json.dumps({k:item.get(k) for k in ('identifier','title','modified','license','accessLevel','distribution')},ensure_ascii=True)[:4000])
-              except Exception as e: print('INDIVIDUAL_ERROR',type(e).__name__,str(e)[:120])
+                  with urllib.request.urlopen(url,timeout=15) as resp: b=resp.read(5000000);ctype=resp.headers.get('Content-Type','');status=resp.status
+                  s=b.decode('utf8','replace')
+                  if 'json' in ctype:
+                      data=json.loads(s)
+                      if isinstance(data,dict):data=data.get('dataset',[data])
+                      matches=[{k:o.get(k) for k in ('identifier','title','modified','license','accessLevel','distribution')} for o in data if isinstance(o,dict) and o.get('title','').lower() in ('taxis habilitados','remises habilitados','transportes escolares habilitados','transportes especiales habilitados','transportes especiales accesibles habilitados')]
+                      return (name,status,'METADATA',matches)
+                  p=Meta();p.feed(s)
+                  return (name,status,'CAPTCHA',bool(re.search('recaptcha|hcaptcha|altcha|turnstile|captcha',s,re.I)),p.meta[:50])
+              except Exception as e:return(name,type(e).__name__,str(e)[:180])
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              for v in pool.map(check,urls.items()):print('PROBE',json.dumps(v,ensure_ascii=True)[:12000])
           PY
