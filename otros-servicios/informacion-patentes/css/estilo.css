@@ -2,13 +2,3 @@
 .dq-patente-input{text-transform:uppercase;letter-spacing:1px}
 .dq-informe-action{margin-top:18px}
 .dq-vehicle-note{font-size:13px;margin-top:12px}
-
-/* Importación asistida: estilos exclusivos de esta página. */
-.dq-assisted{margin-top:18px;border:1px solid #655330;border-radius:7px;padding:12px;color:#efe5d3}
-.dq-assisted summary{cursor:pointer;color:#f5ca72;font-weight:700;font-size:14px}
-.dq-assisted-body{margin-top:12px;font-size:14px;line-height:1.55}
-.dq-assisted-body p{margin:0 0 12px}
-.dq-import-text{min-height:115px;resize:vertical;line-height:1.5}
-.dq-import-confirm{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;margin-top:12px}
-.dq-import-confirm input{flex:none;margin-top:4px}
-.dq-assisted .dq-help{margin-top:12px}

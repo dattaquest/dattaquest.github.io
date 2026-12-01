@@ -6,7 +6,7 @@
  const button = form.querySelector('button[type=submit]');
  let busy = false;
  const route = 'informacion-patentes';
- const unavailable = ['Consulta todavía no habilitada', 'La fuente automática todavía no está habilitada. Si ya consultaste el vehículo en DNRPA, podés importar el resultado con la opción de abajo.'];
+ const unavailable = ['Consulta todavía no habilitada', 'Falta habilitar la fuente de información vehicular. Podés utilizar la consulta alternativa mientras tanto.'];
  const messages = {
    proveedor_sin_configurar: unavailable, proteccion_sin_configurar: unavailable,
    proveedor_no_autorizado: ['Fuente no disponible', 'La fuente no autorizó la consulta.'],
@@ -37,7 +37,7 @@
      result(['Formato de moto sin cobertura confirmada','La fuente integrada documenta formatos de autos. Para consultar una moto, utilizá la alternativa indicada.'],'info');
      return;
    }
-   if (!DattaApi.enabled(route)) {result(unavailable,'info');const assisted=document.getElementById('dqAssisted');if(assisted)assisted.open=true;return;}
+   if (!DattaApi.enabled(route)) {result(unavailable,'info');return;}
    busy=true;button.disabled=true;button.textContent='Consultando…';form.setAttribute('aria-busy','true');
    result(['Consultando patente','Buscando los datos básicos del vehículo...'],'info');
    try {
