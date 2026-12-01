@@ -1,73 +1,23 @@
-name: Preparar índice técnico de transporte escolar
+name: Ampliación de fuentes vehiculares abiertas
 on:
   push:
     branches: [investigacion-fuentes-vehiculares]
-    paths: ['.github/workflows/diagnostico-vehicular.yml']
+    paths: ['.github/workflows/diagnostico-vehicular.yml','herramientas/ampliar_vehiculos.py']
 permissions:
   contents: write
 jobs:
   construir:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Descargar y filtrar datos abiertos
-        run: |
-          python - <<'PY'
-          import urllib.request, csv, io, re, json, datetime, pathlib, collections, unicodedata
-          base='https://cdn.buenosaires.gob.ar/datosabiertos/datasets/transporte-y-obras-publicas/transportes-autorizados-pasajeros/'
-          files=['transporte-de-escolares.csv','registro-historico-acumulado-de-transportes-de-escolares-autorizados.csv']
-          records={}
-          conflicts=set()
-          sources=[]
-          def norm(x):return ''.join(c for c in unicodedata.normalize('NFD',x.lower()) if not unicodedata.combining(c)).strip()
-          def clean(x):
-              x=' '.join((x or '').split())
-              return x if 0<len(x)<=100 and re.fullmatch(r'[A-Za-zÀ-ÿ0-9 .,/&()+_-]+',x) and x.upper() not in {'NAN','NULL','N/A','SIN DATOS','S/D','-'} else ''
-          def year(x):return x if re.fullmatch(r'(19[0-9]{2}|20[0-9]{2})',x) and int(x)<=datetime.date.today().year+1 else ''
-          for i,filename in enumerate(files):
-              try:
-                  with urllib.request.urlopen(base+filename,timeout=20) as r:
-                      b=r.read(8000001)
-                      if len(b)>8000000:raise ValueError('file too large')
-                  for enc in ('utf-8-sig','cp1252','latin1'):
-                      try:s=b.decode(enc);break
-                      except UnicodeDecodeError:continue
-                  dialect=csv.Sniffer().sniff(s[:4096],delimiters=',;\t')
-                  reader=csv.DictReader(io.StringIO(s),dialect=dialect)
-                  names={norm(x):x for x in reader.fieldnames}
-                  print('SOURCE_COLUMNS',filename,list(names))
-                  if not {'dominio','marca','modelo'}<=names.keys():raise ValueError('unexpected schema')
-                  found=0;local={};bad=set()
-                  for row in reader:
-                      plate=re.sub(r'[\s.-]','',(row[names['dominio']] or '').upper())
-                      if not re.fullmatch(r'(?:[A-Z]{3}[0-9]{3}|[A-Z]{2}[0-9]{3}[A-Z]{2})',plate):continue
-                      brand=clean(row[names['marca']]);model=clean(row[names['modelo']]);y=year(model)
-                      if y:model=''
-                      if 'anio' in names:y=year(clean(row[names['anio']])) or y
-                      if not brand and not model and not y:continue
-                      entry={'marca':brand,'modelo':model,'anio':y,'fuente':i}
-                      if plate in local and local[plate]!=entry:bad.add(plate)
-                      else:local[plate]=entry
-                  for p,v in local.items():
-                      if p in bad or p in records or p in conflicts:continue
-                      records[p]=v;found+=1
-                  if i==0:conflicts.update(bad)
-                  sources.append({'id':i,'archivo':filename,'url':base+filename,'registros':found})
-                  print('SOURCE_COUNT',filename,found,'CONFLICTS',len(bad))
-              except Exception as e:print('SOURCE_FAILED',filename,type(e).__name__,str(e)[:100])
-          if not records:raise SystemExit('No verified records; do not publish')
-          out={'schema':1,'fuentes':sources,'licencia':'CC-BY-2.5-AR','consultado':datetime.date.today().isoformat(),'registros':records}
-          p=pathlib.Path('otros-servicios/informacion-patentes/data/transporte-escolar.json')
-          p.parent.mkdir(parents=True,exist_ok=True)
-          p.write_text(json.dumps(out,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')
-          print('INDEX_READY',len(records),'BYTES',p.stat().st_size)
-          PY
-      - name: Guardar solo el índice sin datos personales en la rama de pruebas
+      - name: Descargar y filtrar únicamente datos técnicos
+        run: python herramientas/ampliar_vehiculos.py
+      - name: Guardar base de prueba
         run: |
           git config user.name 'DattaQuest data build'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add otros-servicios/informacion-patentes/data/transporte-escolar.json
+          git add otros-servicios/informacion-patentes/data/vehiculos-ampliados.json
           git diff --cached --quiet && exit 0
-          git commit -m 'Generar índice técnico de transporte escolar con licencia abierta'
+          git commit -m 'Datos: incorporar fuentes vehiculares adicionales filtradas'
           git push origin HEAD:investigacion-fuentes-vehiculares
