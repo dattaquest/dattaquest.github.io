@@ -1,61 +1,21 @@
-name: Inspeccionar nuevas fuentes públicas de vehículos
+name: Incorporar Salta y parque móvil CABA
 on:
   push:
     branches: [investigacion-fuentes-vehiculares]
-    paths: ['.github/workflows/diagnostico-vehicular.yml']
+    paths: ['.github/workflows/diagnostico-vehicular.yml','herramientas/agregar_salta_colectivos.py']
 permissions:
-  contents: read
+  contents: write
 jobs:
-  inspeccionar:
+  construir:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
+      - uses: actions/checkout@v4
+      - run: python herramientas/agregar_salta_colectivos.py
       - run: |
-          python - <<'PY'
-          import urllib.request, json, re, zipfile, io, xml.etree.ElementTree as ET
-          from concurrent.futures import ThreadPoolExecutor
-          def get(u):
-              with urllib.request.urlopen(u,timeout=15) as r:return r.read(10000000)
-          def salta():
-              try:
-                  s=get('https://amtsalta.gob.ar/padron/datos.js').decode('utf-8-sig')
-                  print('SALTA_SIZE',len(s),'PREFIX',re.match(r'^[\s\w.$=-]{1,100}',s).group() if re.match(r'^[\s\w.$=-]{1,100}',s) else 'unknown')
-                  for m in re.finditer(r'[\[{]',s):
-                      try:
-                          obj,end=json.JSONDecoder().raw_decode(s[m.start():])
-                          if isinstance(obj,list) and obj and isinstance(obj[0],dict):
-                              print('SALTA_ARRAY',len(obj),'KEYS',list(obj[0]));break
-                          if isinstance(obj,dict):
-                              print('SALTA_OBJECT_KEYS',list(obj)[:25])
-                              for k,v in obj.items():
-                                  if isinstance(v,list) and v and isinstance(v[0],dict):print('SALTA_NESTED',k,len(v),list(v[0]))
-                              break
-                      except ValueError:pass
-                      if m.start()>500:break
-              except Exception as e:print('SALTA_ERROR',type(e).__name__,str(e)[:200])
-          def colectivos():
-              try:
-                  u='https://static.buenosaires.gob.ar/sites/default/files/2026-10/Parque_RUTAP_al_30_09_2026_web.xlsx'
-                  b=get(u)
-                  with zipfile.ZipFile(io.BytesIO(b)) as z:
-                      ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-                      shared=[]
-                      if 'xl/sharedStrings.xml' in z.namelist():
-                          t=ET.fromstring(z.read('xl/sharedStrings.xml'))
-                          shared=[''.join(x.itertext()) for x in t.findall('s:si',ns)]
-                      for n in z.namelist():
-                          if not re.fullmatch(r'xl/worksheets/sheet\d+.xml',n):continue
-                          t=ET.fromstring(z.read(n));rows=t.findall('.//s:row',ns)
-                          print('COLECTIVOS_SHEET',n,'ROWS',len(rows))
-                          for row in rows[:8]:
-                              vals=[]
-                              for c in row.findall('s:c',ns):
-                                  v=c.find('s:v',ns);val=v.text if v is not None else ''
-                                  if c.get('t')=='s' and val:val=shared[int(val)]
-                                  if c.get('t')=='inlineStr':val=''.join(c.find('s:is',ns).itertext())
-                                  vals.append(val)
-                              if any(re.search(r'dominio|patente|marca|modelo|año|anio',str(x),re.I) for x in vals):
-                                  print('COLECTIVOS_HEADER',json.dumps(vals,ensure_ascii=True));break
-              except Exception as e:print('COLECTIVOS_ERROR',type(e).__name__,str(e)[:150])
-          with ThreadPoolExecutor(max_workers=2) as ex:list(ex.map(lambda f:f(),[salta,colectivos]))
-          PY
+          git config user.name 'DattaQuest data build'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add otros-servicios/informacion-patentes/data/vehiculos-ampliados.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Datos técnicos abiertos de Salta y parque móvil CABA'
+          git push origin HEAD:investigacion-fuentes-vehiculares
