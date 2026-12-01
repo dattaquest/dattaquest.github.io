@@ -581,7 +581,7 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     const local = new Map([
       ['transporte-escolar', original], ['vehiculos-ampliados', expanded], ['vehiculos-regionales', regional]
     ]);
-    for (const name of ['vehiculos-arba', 'vehiculos-federales', 'vehiculos-consultados', 'vehiculos-entrerrianos']) {
+    for (const name of ['vehiculos-arba', 'vehiculos-federales', 'vehiculos-consultados', 'vehiculos-entrerrianos', 'vehiculos-publicaciones']) {
       const data = JSON.parse(fs.readFileSync(path.join(root, 'otros-servicios/informacion-patentes/data', name + '.json'), 'utf8'));
       assert.equal(data.schema, 3);
       for (const source of Object.values(data.fuentes)) {
@@ -595,7 +595,7 @@ async function test(name, callback) { await callback(); passed++; console.log('O
       }
       local.set(name, data);
     }
-    assert.equal(plates.size, 29470);
+    assert.equal(plates.size, 35738);
     const h=harness('informacion-patentes',{fetch:async url=>{
       const name = url.match(/data\/([a-z-]+)\.json/)[1];
       assert.ok(local.has(name));
@@ -604,6 +604,11 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     await h.submit('cqk-929');
     assert.deepEqual(fields(h.elements.dqResult).slice(0,5).map(row => row[1]),
       ['CQK929','RENAULT','MEGANE RT DT BIC','No informado','1999']);
+    await h.submit('AA039XO');
+    assert.ok(fields(h.elements.dqResult).some(row => row[0] === 'Año de fabricación: ' && row[1] === '2016'));
+    await h.submit('AG051OI');
+    assert.deepEqual(fields(h.elements.dqResult).slice(1,5).map(row => row[1]),
+      ['TOYOTA','ETIOS','X1.5 6M/T','2023']);
     await h.submit('AD946XK');
     assert.deepEqual(fields(h.elements.dqResult).slice(1,5).map(row => row[1]),
       ['TOYOTA','HILUX','4X4 D/C SRX 2.8 TDI 6 A/T','No informado']);

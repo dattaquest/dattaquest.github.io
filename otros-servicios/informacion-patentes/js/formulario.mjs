@@ -1,4 +1,4 @@
-import {buscarEnPadrones, validarBase, normalizarPatente, text, year, fields} from './padrones.mjs?v=2';
+import {buscarEnPadrones, validarBase, normalizarPatente, text, year, fields} from './padrones.mjs?v=3';
 
 export function iniciarConsultaPatente({document, fetch, DattaApi, DattaUtil}) {
  const form=document.getElementById('dqForm'), input=document.getElementById('dqValue'), button=form.querySelector('button[type=submit]');
@@ -42,7 +42,8 @@ export function iniciarConsultaPatente({document, fetch, DattaApi, DattaUtil}) {
      load('./data/vehiculos-arba.json?v=1', 3),
      load('./data/vehiculos-federales.json?v=1', 3),
      load('./data/vehiculos-entrerrianos.json?v=1', 3),
-     load('./data/vehiculos-consultados.json?v=1', 3)
+     load('./data/vehiculos-consultados.json?v=2', 3),
+     load('./data/vehiculos-publicaciones.json?v=1', 3)
    ]);
    return {
      matches: buscarEnPadrones(plate, ...outcomes.map(value => value.value)),
@@ -65,7 +66,7 @@ export function iniciarConsultaPatente({document, fetch, DattaApi, DattaUtil}) {
      ['Patente',data.patente],
      [kind==='chasis'?'Marca del chasis':kind==='escolar'?'Marca / descripción según fuente':'Marca',display(data.marca)],
      [kind==='chasis'?'Modelo del chasis':'Modelo',kind==='escolar'&&!data.modelo?'No separado en la fuente':display(data.modelo)],
-     ['Versión',display(data.version)],['Año',display(data.anio)],
+     ['Versión',display(data.version)],[data.meta.tipoAnio === 'fabricacion' ? 'Año de fabricación' : 'Año',display(data.anio)],
      ['Fuente',data.meta.nombre],['Referencia temporal',data.meta.fecha]
    ];
    const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();

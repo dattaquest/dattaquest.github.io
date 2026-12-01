@@ -1,6 +1,6 @@
 # Información de patentes
 
-DattaQuest identifica autos y motos por dominio desde [el formulario público](https://dattaquest.github.io/otros-servicios/informacion-patentes/). Los padrones, publicaciones históricas y consultas individuales reúnen 29.470 dominios distintos. La ficha muestra marca, modelo, versión y año cuando la fuente los distingue. Cada coincidencia conserva la fuente y la referencia temporal. La versión comercial puede figurar dentro del modelo.
+DattaQuest identifica autos y motos por dominio desde [el formulario público](https://dattaquest.github.io/otros-servicios/informacion-patentes/). Los padrones, publicaciones históricas y consultas individuales reúnen 35.738 dominios distintos. La ficha muestra marca, modelo, versión y año cuando la fuente los distingue. Cada coincidencia conserva la fuente y la referencia temporal. La versión comercial puede figurar dentro del modelo.
 
 ## API de DattaQuest
 
@@ -21,7 +21,7 @@ El dominio del ejemplo pertenece al inventario público municipal de Bariloche. 
 | `429` | Límite de frecuencia o de cupo alcanzado. |
 | `502 / 503` | Respuesta inconclusa o fuente temporalmente indisponible. Una coincidencia local sigue disponible. |
 
-El [estado del servicio](https://dattaquest-consultacuit.sizedhatch64.chatgpt.site/api/informacion-patentes/status) informa el número de dominios únicos, las fuentes abiertas y los identificadores de proveedores nacionales configurados. Un proveedor configurado aún puede agotar el cupo o rechazar una patente.
+El [estado del servicio](https://dattaquest-consultacuit.sizedhatch64.chatgpt.site/api/informacion-patentes/status) informa el número de dominios únicos, las fuentes abiertas y los identificadores de proveedores nacionales configurados. El campo `fuentesEnLinea` enumera las consultas públicas habilitadas. La cuenta incluye conjuntos históricos, ediciones distintas de una misma institución y consultas individuales. Un proveedor configurado aún puede agotar el cupo o rechazar una patente.
 
 ## Servicios nacionales investigados
 
@@ -43,7 +43,7 @@ La [DNRPA publica microdatos de inscripciones](https://github.com/datos-justicia
 
 En el servidor de DattaQuest, configurar únicamente los proveedores para los que la cuenta dispone de acceso de producción. `PATENTES_PROVIDER` acepta sus identificadores separados por comas, en orden de consulta. Por defecto sólo selecciona `clasificar` y lo omite si falta su secreto. Los secretos de Clasificar, ArgenAPI, Chasis y Verifik son `CLASIFICAR_API_KEY`, `ARGENAPI_PATENTES_API_KEY`, `CHASIS_API_KEY` y `VERIFIK_TOKEN`. Para habilitar `motorstory`, el operador debe tener acceso para esta integración y configurar tanto `MOTORSTORY_API_KEY` (clave del socio) como `MOTORSTORY_GATEWAY_KEY` (clave pública de proyecto entregada por Motorstory). Para RegCheck se añade `regcheck` al orden y se configura `REGCHECK_USERNAME` con el usuario autorizado. Las claves del servidor se mantienen fuera de Git y de GitHub Pages. Las altas comerciales, la compra de crédito y las consultas de titularidad no forman parte del despliegue.
 
-El servicio consulta los padrones locales primero. Una ficha incompleta o una patente ausente puede consultarse luego a los proveedores habilitados para su formato. Si la primera respuesta es parcial, sigue con los demás proveedores disponibles hasta obtener una ficha completa o llegar al tiempo máximo. Cada resultado conserva íntegra la fila de su fuente. El servidor aplica `PATENTES_DAILY_LIMIT`, de 1 a 6 consultas por proveedor y día argentino, con valor inicial de 6. Una reserva atómica en D1 evita duplicar el intento con el mismo identificador dentro del día. Con los proveedores deshabilitados se sirven las fuentes locales sin consumir créditos. La presencia de datos o un año del padrón histórico no certifican vigencia, titularidad ni radicación.
+El servicio consulta los padrones locales primero. Una ficha incompleta o una patente ausente puede consultarse luego a los proveedores habilitados para su formato. Si la primera respuesta es parcial, sigue con los demás proveedores disponibles hasta obtener una ficha completa o llegar al tiempo máximo. Cada resultado conserva íntegra la fila de su fuente. El servidor aplica `PATENTES_DAILY_LIMIT`, de 1 a 6 consultas por proveedor y día argentino, con valor inicial de 6. Una reserva atómica en D1 evita duplicar el intento con el mismo identificador dentro del día. Si al terminar esas consultas aún falta una coincidencia con marca y modelo, DattaQuest consulta por dominio el buscador público del Tribunal Superior de Justicia de Córdoba. La consulta gratuita dispone de hasta cinco segundos dentro del plazo total. Los padrones locales y el portal de Córdoba funcionan sin una clave comercial. La presencia de datos o un año del padrón histórico no certifican vigencia, titularidad ni radicación.
 
 El Worker alternativo que ya estaba en `backend-cloudflare/worker.mjs` conserva la ruta y la configuración de Clasificar que tenía. Las nuevas integraciones se ejecutan en el servidor público que ya aloja ConsultaCUIT y Radicación. La interfaz conserva el informe completo y los enlaces existentes.
 
@@ -82,3 +82,5 @@ El Worker alternativo que ya estaba en `backend-cloudflare/worker.mjs` conserva 
 | ENARGAS, obleas GNC | El formulario por dominio informa el estado de la oblea de un vehículo convertido a GNC y requiere reCAPTCHA. [Consulta por dominio](https://www.enargas.gob.ar/secciones/gas-natural-comprimido/consulta-dominio.php) |
 | DNRPA, tablas de valuación | Se publican por marca, modelo, versión y año. Sirven para contrastar denominaciones una vez identificado el auto. Transferidos documenta cómo procesa y compara las vigencias sucesivas. [Tablas oficiales](https://www.dnrpa.gov.ar/portal_dnrpa/valuaciones2.php) · [Método de Transferidos](https://transferidos.ar/datos/) |
 | PanDaaS AutoBase y ArgAutos | Ofrecen catálogos de marcas y modelos. ArgAutos también documenta versiones y valuaciones por año. Se consultan por texto o identificador de catálogo. Una coincidencia de catálogo por sí sola no acredita la versión equipada en una patente determinada. [AutoBase](https://api.pandaas.com.ar/) · [ArgAutos](https://argautos.com/docs/api) |
+
+[Investigación de automotrices, concesionarios, portales de infracciones y repuestos](FUENTES_PATENTES_ARGENTINA.md)

@@ -42,6 +42,26 @@
           "1999"
         ]
       }
+    },
+    "autocentral-consulta": {
+      "nombre": "AutoCentral — búsqueda pública de autopartes por patente",
+      "fecha": "30/11/2026",
+      "url": "https://www.autocentral.ar/",
+      "historico": false,
+      "registros": {
+        "CQK929": [
+          "RENAULT",
+          "MEGANE RT DT BIC",
+          "",
+          "1999"
+        ],
+        "AA127TE": [
+          "PEUGEOT",
+          "PARTNER CONFORT 1.4",
+          "",
+          "2016"
+        ]
+      }
     }
   }
 }

@@ -36,7 +36,8 @@ export function buscarEnPadrones(plate, escolar, ...bases) {
   for (const base of bases) {
     for (const [id, source] of Object.entries(base?.fuentes || {})) {
       if (!Object.hasOwn(source.registros, plate)) continue;
-      const meta = sourceMeta[id] || {nombre: text(source.nombre), fecha: text(source.fecha), kind: 'standard', historico: source.historico === true};
+      const meta = sourceMeta[id] || {nombre: text(source.nombre), fecha: text(source.fecha), kind: 'standard', historico: source.historico === true,
+        ...(source.tipoAnio === 'fabricacion' ? {tipoAnio: 'fabricacion'} : {})};
       const item = match(plate, id, source.registros[plate], meta);
       if (item) matches.push(item);
     }

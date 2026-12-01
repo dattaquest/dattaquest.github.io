@@ -1,6 +1,6 @@
 # Fuentes de Información de patentes
 
-La base abierta contiene **29.470 dominios únicos**, entre ellos **2.617 con formato de moto**. Los dos archivos originales conservan sus 15.790 dominios. El archivo adicional `vehiculos-regionales.json` aporta 2.013 dominios distintos. A esos 17.803 se sumaron 11.667 dominios distintos. Un dominio que aparece en varias fuentes se cuenta una sola vez en el total.
+La base abierta contiene **35.738 dominios únicos**, entre ellos **5.279 con formato de moto**. Los dos archivos originales conservan sus 15.790 dominios. El archivo adicional `vehiculos-regionales.json` aporta 2.013 dominios distintos. A esos 17.803 se sumaron primero 11.667 dominios y luego otros 6.268. Un dominio que aparece en varias fuentes se cuenta una sola vez en el total.
 
 | Fuente | Registros válidos | Referencia |
 |---|---:|---|
@@ -21,6 +21,7 @@ La base abierta contiene **29.470 dominios únicos**, entre ellos **2.617 con fo
 | Ministerio de Seguridad, plan de 2021 | 5.176 | [Disposición 2/2021](https://www.argentina.gob.ar/normativa/nacional/disposici%C3%B3n-2-2021-349082/texto). Cuatro anexos históricos. Gendarmería 2.530, Policía Federal 1.880, Prefectura 321, Policía de Seguridad Aeroportuaria 446. Un dominio aparece en dos anexos. |
 | Registro de Automotores, sitio privado | 1 | [Formulario público](https://registrodeautomotores.com/consultar-patente/). Consulta individual del 30/11/2026. |
 | TodoAutopartes, sitio privado | 1 | [Buscador público de repuestos por patente](https://todoautopartes.com.ar/). El 30/11/2026 el formulario confirmó para CQK929 la misma marca, modelo y año que Registro de Automotores. |
+| AutoCentral | 2 | [Búsqueda de autopartes por patente](https://www.autocentral.ar/). Consultas individuales de CQK929 y AA127TE, ya presentes en otras fuentes. |
 | Municipalidad de Lanús, AMIP | 1 | [Formulario público](https://consultaweb.lanus.gob.ar/consultadeuda/). Consulta individual del 30/11/2026, contrastada con la [resolución de marzo de 2019, página 105](https://www.lanus.gob.ar/documentos-oficiales/813/resoluciones-marzo-2019/descargar#page=105). |
 
 ## Procedencia y atribución
@@ -58,3 +59,56 @@ python herramientas/importar_patentes_federales.py
 ```
 
 Los PDF de Entre Ríos requieren Poppler. Los anexos federales también requieren PyMuPDF. En ambos casos los importadores fijan los archivos originales por SHA-256. Las fichas individuales conservan una referencia a su formulario de origen en `vehiculos-consultados.json`.
+
+## Publicaciones incorporadas en la última ampliación
+
+Se agregaron 6.268 patentes distintas a las 29.470 anteriores. En las filas parciales se conserva cada campo comprobado. Los avisos de remate identifican las unidades en la fecha publicada. Una mención histórica no establece propiedad, venta, infracción ni situación vigente.
+
+| Publicación | Fichas | Fecha |
+|---|---:|---|
+| [Provincia del Chaco — Boletín Oficial 11.366](https://chaco.gov.ar/uploads/boletines/20-03-26-11366-69bd4b1380f57545784997.pdf) | 36 | 20/03/2026 |
+| [Municipalidad de Salta — Boletín Oficial 2.698](https://municipalidadsalta.gob.ar/wp-content/uploads/2025/05/BOLETIN-No-2.698-Fecha-de-Edicion-Martes-06-Mayo-2025-EDICION-ESPECIAL-CON-FIRMA-DIGITAL.pdf) | 152 | 06/05/2025 |
+| [Municipalidad de General Pueyrredón — Boletín Oficial bonaerense](https://boletinoficial.gba.gob.ar/secciones/4287/ver) | 572 | 28/04/2014 |
+| [Municipalidad de San Antonio de Areco — Boletín Oficial 417](https://areco.ar/wp-content/uploads/2023/05/Boletin-Oficial-N%C2%B0417-2023.pdf) | 22 | Mayo de 2023 |
+| [CABA — Inventario de la flota administrativa](https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MHFGC-MHFGC-622-25-ANX-2.pdf) | 2.013 | 31/01/2025 · año de fabricación |
+| [Buenos Aires — Municipalidad de Lomas de Zamora](https://formularios.lomasdezamora.gov.ar/VehiculosComp.aspx) | 1.694 | Nóminas 2021–2026 |
+| [Entre Ríos — Contaduría General, cuenta 2025](https://www.entrerios.gov.ar/contaduria/anio2025/Anexo/Vehiculos/AnexoVehiculos.pdf) | 149 | 31/12/2025 |
+| [Entre Ríos — Contaduría General, cuenta 2022](https://www.entrerios.gov.ar/contaduria/anio2022/Anexo/Vehiculos/AnexoVehiculo.pdf) | 69 | 31/12/2022 |
+| [Entre Ríos — Contaduría General, cuenta 2021](https://www.entrerios.gov.ar/contaduria/anio2021/Anexo/Vehiculos/AnexoVehiculo.pdf) | 213 | 31/12/2021 |
+| [Entre Ríos — Contaduría General, cuenta 2020](https://www.entrerios.gov.ar/contaduria/anio2020/Anexo/Vehiculos/AnexoVehiculo.pdf) | 33 | 31/12/2020 |
+| [Entre Ríos — Contaduría General, cuenta 2019](https://www.entrerios.gov.ar/contaduria/anio2019/Anexo/Vehiculos/AnexoVehiculo.pdf) | 23 | 31/12/2019 |
+| [Misiones — Boletín Oficial 15832](https://www.boletindigital.misiones.gov.ar/boletines/15832%20SUP%20%282%29.pdf) | 115 | 14/03/2023 |
+| [Misiones — Boletín Oficial 15471](https://www.boletindigital.misiones.gov.ar/boletines/15471.pdf) | 111 | 14/09/2021 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/recursos/boletines/30-03-2010avisospriv.htm) | 83 | 30/03/2010 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/ver.php?seccion=12-06-2017avisospriv.html) | 111 | 12/06/2017 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/ver.php?seccion=29-01-2018avisos.html) | 97 | 29/01/2018 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/recursos/boletines/05-03-2018avisospriv.html) | 89 | 05/03/2018 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/recursos/boletines/13-06-2018avisospriv.html) | 140 | 13/06/2018 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/recursos/boletines/27-07-2018avisospriv.html) | 122 | 27/07/2018 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/ver.php?seccion=01-10-2018avisospriv.html) | 49 | 01/10/2018 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/ver.php?seccion=2019/2019-02-15avisospriv.html) | 37 | 15/02/2019 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/ver.php?seccion=2019/2019-05-13avisospriv.html) | 108 | 13/05/2019 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/ver.php?seccion=2019/01-07-2019avisospriv.html) | 10 | 01/07/2019 |
+| [Santa Fe — Boletín Oficial municipal publicado en el Boletín provincial](https://www.santafe.gov.ar/boletinoficial/ver.php?seccion=2022/2022-08-26avisospriv.html) | 155 | 26/08/2022 |
+| [Tandil — Ordenanza 19.281/2026](https://sibom.slyt.gba.gob.ar/bulletins/15019/contents/2392091) | 15 | 14/05/2026 |
+| [Boletín Oficial de la República Argentina — edición 34.124, pág. 62](https://otslist.boletinoficial.gob.ar/ots/download/d794c005764ab0e41612e22cccd30ef2daa94d9b1da8d20506336e85fe00b4ec/0/#page=62) | 8 | 29/05/2019 |
+| [Boletín Oficial de la República Argentina — edición 34.520, pág. 56](https://otslist.boletinoficial.gob.ar/ots/download/142b8fcb127767f193f875e8e402e0050992bf0d7f4dab1faba8f735d14d7135/0/#page=56) | 13 | 12/11/2020 |
+| [Boletín Oficial de la República Argentina — edición 34.644, pág. 64](https://otslist.boletinoficial.gob.ar/ots/download/87709c41c02151666a602826f1d949d0b3187f53e7e629885b7f430176540434/0/#page=64) | 2 | 30/04/2021 |
+| [Boletín Oficial de la República Argentina — edición 34.717, pág. 55](https://otslist.boletinoficial.gob.ar/ots/download/f5b0e4daceeffd296385d4eafcfbff7feed32983d1fc934ed50f56be4279d663/0/#page=55) | 1 | 05/08/2021 |
+| [Boletín Oficial de la República Argentina — edición 35.614, pág. 53](https://otslist.boletinoficial.gob.ar/ots/download/19bf813543f679eb9978b732a1b762252bc41a2647d0291ffbee43ddaa5088d5/0/#page=53) | 9 | 20/02/2025 |
+| [Boletín Oficial de la República Argentina — edición 35.801, pág. 75](https://otslist.boletinoficial.gob.ar/ots/download/556ee44653641edcb2c4ff0bfaaca6500d63b11f657ac6e59f2441f57bda2f1c/0/#page=75) | 1 | 01/12/2025 |
+| [Boletín Oficial de la República Argentina — edición 35.850, pág. 57](https://otslist.boletinoficial.gob.ar/ots/download/455d36a20829bacd0ff226611380843d206ce548f4ef06e0143721756de5e7d7/0/#page=57) | 4 | 11/02/2026 |
+| [Boletín Oficial de la República Argentina — edición 35.856, pág. 44](https://otslist.boletinoficial.gob.ar/ots/download/14870895b4996af0b43d9dbae41dd2b1ed136ba0a6ca9c529432e9fd94b6a32e/0/#page=44) | 3 | 23/02/2026 |
+| [Boletín Oficial de la República Argentina — edición 35.895, pág. 82](https://otslist.boletinoficial.gob.ar/ots/download/73cd796fe3996d3d73df0ffd2e15c9ae761c3b66ab2cb261d9431bccad5f68a2/0/#page=82) | 8 | 23/04/2026 |
+| [Boletín Oficial de la República Argentina — edición 35.915, pág. 80](https://otslist.boletinoficial.gob.ar/ots/download/b554b62375b6f50886cedcd63d2767252e685bbbcf6b4db768fa2ff8fea7cc25/0/#page=80) | 8 | 22/05/2026 |
+| [Boletín Oficial de la República Argentina — edición 36.026, pág. 70](https://otslist.boletinoficial.gob.ar/ots/download/710ff6b5e5d3f064555f33f7121ba708e8cdb6f9871a66f610b2f64c49baaa63/0/#page=70) | 4 | 03/11/2026 |
+
+En las 2.013 fichas del inventario administrativo de CABA, el año corresponde a fabricación. En los registros entrerrianos se omite el año de patentamiento. Los edictos históricos de Santa Fe sólo aportan marca. La nómina de Tandil y los avisos nacionales de remates conservan la denominación comercial completa. Los tres portales consultados individualmente para CQK929 coinciden en marca, modelo y año. No se pudo determinar si comparten proveedor.
+
+Para reconstruir la ampliación se utilizan Python, PyMuPDF y Poppler:
+
+```sh
+python herramientas/importar_publicaciones_patentes.py --archivos /tmp/dq-publicaciones
+```
+
+El importador valida los archivos PDF por huella digital, contrasta las filas técnicas de los boletines HTML e incorpora cada publicación con su procedencia. Conserva los archivos iniciales de DattaQuest como referencia para deduplicar los nuevos inventarios de Entre Ríos y Misiones.

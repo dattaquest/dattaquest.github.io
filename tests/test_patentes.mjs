@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {crearServicioPatentes} from '../backend-consultacuit/patentes.mjs';
+import servicioPublicado, {crearServicioPatentes} from '../backend-consultacuit/patentes.mjs';
 import {consultarFuente, fuentesHabilitadas} from '../backend-cloudflare/proveedores/datos-vehiculares.mjs';
 
 const BASE = 'https://example.test/api/informacion-patentes';
@@ -11,15 +11,15 @@ const request = (patente, id) => new Request(BASE, {method:'POST', headers:{Orig
 const handle = crearServicioPatentes({limite: async()=>true});
 test('API pública con padrones, moto e histórico; distingue ausencias y formatos inválidos', async () => {
   const status = await (await handle(new Request(BASE + '/status'), {})).json();
-  assert.deepEqual(status, {patentesUnicas:29470, fuentesAbiertas:23, proveedoresConfigurados:[]});
-  for (const [plate, make, model, year] of [['cqk-929','RENAULT','MEGANE RT DT BIC',1999],['AA 071 XM','RENAULT','KANGOO PH3 CONFORT 1.6 DCI 5A',2016],['a302isv','HONDA','TRX 420FM',2026],['ICE-618','FORD','RANGER XL 4X2 3.0 TDI',2009],['817EAS','GUERRERO','110',null]]) {
+  assert.deepEqual(status, {patentesUnicas:35738, fuentesAbiertas:60, proveedoresConfigurados:[], fuentesEnLinea:[]});
+  for (const [plate, make, model, year] of [['AC884SI','NISSAN','VERSA ADVANCE MT PURE DRIVE F2',2018],['cqk-929','RENAULT','MEGANE RT DT BIC',1999],['AA 071 XM','RENAULT','KANGOO PH3 CONFORT 1.6 DCI 5A',2016],['a302isv','HONDA','TRX 420FM',2026],['ICE-618','FORD','RANGER XL 4X2 3.0 TDI',2009],['817EAS','GUERRERO','110',null]]) {
     const response = await handle(request(plate), {});
     assert.equal(response.headers.get('Access-Control-Allow-Origin'),ORIGIN);
     const body = await response.json();
     assert.equal(response.status,200);
     assert.deepEqual([body.marca,body.modelo,body.version,body.anio],[make,model,null,year]);
     assert.ok(body.coincidencias[0].meta.fecha);
-    if (body.patente === 'CQK929') assert.deepEqual(body.coincidencias.map(f => f.id), ['registro-automotores-consulta', 'todoautopartes-consulta']);
+    if (body.patente === 'CQK929') assert.deepEqual(body.coincidencias.map(f => f.id), ['registro-automotores-consulta', 'todoautopartes-consulta', 'autocentral-consulta']);
   }
   assert.equal((await handle(request('ZZ999ZZ'),{})).status,404);
   assert.equal((await handle(request('ZZ@999ZZ'),{})).status,400);
@@ -122,4 +122,79 @@ test('cuota duradera: un intento repetido y un segundo visitante no generan carg
     const hit=await service(request('ICE618',crypto.randomUUID()),env);assert.equal(hit.status,200);
     assert.equal((await hit.json()).marca,'FORD');
   } finally {db.close();}
+});
+
+test('el servicio publicado resuelve por Córdoba sin claves, sin red externa en la prueba', async t => {
+  const mockFetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.match(url, /justiciacordoba\.gob\.ar\/.*VehiculosSecuestrados\.aspx\/Search$/);
+    const {dominio} = JSON.parse(options.body);
+    assert.equal(dominio, 'ILT885');
+    return Response.json({d: {IsSuccess: true, ObjectData: [{Dominio: dominio, Modelo: 'CHEVROLET CLASSIC SPIRIT 1.4'}]}});
+  });
+  const status = await (await servicioPublicado(new Request(BASE + '/status'), {})).json();
+  assert.deepEqual(status.fuentesEnLinea, ['cordoba-tsj']);
+  assert.deepEqual(status.proveedoresConfigurados, []);
+  const hit = await servicioPublicado(request('ILT-885'), {});
+  assert.equal(hit.status, 200);
+  const ficha = await hit.json();
+  assert.deepEqual([ficha.patente, ficha.marca, ficha.modelo, ficha.anio, ficha.version],
+    ['ILT885', 'CHEVROLET', 'CLASSIC SPIRIT 1.4', null, null]);
+  assert.equal(ficha.coincidencias[0].id, 'cordoba-tsj');
+  assert.equal((await servicioPublicado(request('CQK929'), {})).status, 200);
+  assert.equal(mockFetch.mock.callCount(), 1);
+});
+
+test('Córdoba se consulta sólo si todos los resultados previos carecen de marca o modelo, sin reservar cuota pública', async t => {
+  const calls = [];
+  let comercialConMarca = false;
+  const originalTimeout = AbortSignal.timeout.bind(AbortSignal);
+  const timers = t.mock.method(AbortSignal, 'timeout', ms => originalTimeout(ms));
+  const service = crearServicioPatentes({
+    limite: async () => true,
+    reservarConsulta: async (_env, id) => calls.push('reserva:' + id),
+    consultar: async (id, plate) => {
+      calls.push(id);
+      return {verificado:true, patente:plate, marca:comercialConMarca ? 'CHEVROLET' : null,
+        modelo:'CLASSIC', anio:2013, version:'SPIRIT', fuente:id};
+    },
+    consultarPublica: async ({patente, signal}) => {
+      calls.push('cordoba-tsj');
+      assert.equal(signal.aborted, false);
+      return {verificado:true, patente, marca:'CHEVROLET', modelo:'CLASSIC SPIRIT 1.4', legajo:'omitir'};
+    }
+  });
+  const env = {...keys, PATENTES_PROVIDER:'argenapi,chasis'};
+  const partial = await (await service(request('ZZ999ZZ'), env)).json();
+  assert.deepEqual(calls, ['reserva:argenapi','argenapi','reserva:chasis','chasis','cordoba-tsj']);
+  assert.ok(timers.mock.calls.some(({arguments: args}) => args[0] === 5000));
+  assert.deepEqual(partial.coincidencias.map(x=>x.id), ['cordoba-tsj','argenapi','chasis']);
+  assert.equal(partial.modelo, 'CLASSIC SPIRIT 1.4');
+  assert.equal(partial.anio, null);
+  assert.doesNotMatch(JSON.stringify(partial), /legajo|omitir/);
+  comercialConMarca = true;
+  calls.length = 0;
+  const complete = await (await service(request('ZZ999ZZ'), env)).json();
+  assert.equal(complete.marca, 'CHEVROLET');
+  assert.deepEqual(calls, ['reserva:argenapi','argenapi']);
+});
+
+test('un fallo público conserva la ficha local y sólo una ausencia comprobada devuelve 404', async () => {
+  const error = (code, status) => Object.assign(new Error(code), {code, status});
+  const offline = error('servicio_no_disponible', 503);
+  const absent = error('patente_sin_datos', 404);
+  let publicProblem = offline;
+  const service = crearServicioPatentes({
+    limite: async () => true, reservarConsulta: async () => {},
+    consultarPublica: async () => {throw publicProblem;},
+    consultar: async () => {throw offline;}
+  });
+  const local = await service(request('DLU821'), {});
+  assert.equal(local.status, 200);
+  const body = await local.json();
+  assert.equal(body.marca, 'CHEVROLET');
+  assert.ok(body.aviso);
+  assert.equal((await service(request('ZZ999ZZ'), {})).status, 503);
+  publicProblem = absent;
+  assert.equal((await service(request('ZZ999ZZ'), {})).status, 404);
+  assert.equal((await service(request('ZZ999ZZ'), {...keys,PATENTES_PROVIDER:'chasis'})).status, 503);
 });

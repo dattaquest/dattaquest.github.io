@@ -5,18 +5,22 @@ import arba from '../otros-servicios/informacion-patentes/data/vehiculos-arba.js
 import federales from '../otros-servicios/informacion-patentes/data/vehiculos-federales.json' with {type: 'json'};
 import entrerrianos from '../otros-servicios/informacion-patentes/data/vehiculos-entrerrianos.json' with {type: 'json'};
 import consultados from '../otros-servicios/informacion-patentes/data/vehiculos-consultados.json' with {type: 'json'};
+import publicaciones from '../otros-servicios/informacion-patentes/data/vehiculos-publicaciones.json' with {type: 'json'};
 import {buscarEnPadrones, fields, normalizarPatente} from '../otros-servicios/informacion-patentes/js/padrones.mjs';
 import {consultarFuente, fuentesHabilitadas} from '../backend-cloudflare/proveedores/datos-vehiculares.mjs';
 import {argentinaQuotaWindow} from '../backend-cloudflare/cuotas.mjs';
 import {json, makeLimiter, readJson} from './service.mjs';
+import {consultarCordoba} from './cordoba-vehiculos.mjs';
 
 const origin = 'https://dattaquest.github.io';
-const bases = [ampliados, regionales, arba, federales, entrerrianos, consultados];
+const bases = [ampliados, regionales, arba, federales, entrerrianos, consultados, publicaciones];
 const sources = bases.flatMap(base => Object.values(base.fuentes));
 const plates = new Set(Object.keys(escolar.registros));
 for (const source of sources) for (const plate of Object.keys(source.registros)) plates.add(plate);
 const coverage = {patentesUnicas: plates.size, fuentesAbiertas: sources.length + 1};
 plates.clear();
+const publicSource = {nombre: 'Poder Judicial de Córdoba — consulta pública de vehículos', kind: 'standard', fecha: 'Consulta en línea'};
+const hasMakeAndModel = item => Boolean(item.marca && item.modelo);
 const fail = (code, status) => Object.assign(new Error(code), {code, status});
 
 async function reservar(env, proveedor, requestId) {
@@ -37,9 +41,9 @@ async function reservar(env, proveedor, requestId) {
 function result(matches, aviso) {
   const [best] = matches;
   return {verificado: true, patente: best.patente, marca: best.marca || null, modelo: best.modelo || null,
-    version: best.version || null, anio: Number(best.anio) || null, fuente: best.meta.nombre, coincidencias: matches, ...(aviso ? {aviso} : {})};
+    version: best.version || null, anio: Number(best.anio) || null, fuente: best.meta.nombre, ...(best.meta.tipoAnio ? {tipoAnio: best.meta.tipoAnio} : {}), coincidencias: matches, ...(aviso ? {aviso} : {})};
 }
-export function crearServicioPatentes({consultar = consultarFuente, reservarConsulta = reservar, limite = makeLimiter(Date.now)} = {}) {
+export function crearServicioPatentes({consultar = consultarFuente, consultarPublica = null, reservarConsulta = reservar, limite = makeLimiter(Date.now)} = {}) {
   return async function handle(request, env) {
     const requestOrigin = request.headers.get('Origin');
     const cors = {Vary: 'Origin', ...(requestOrigin === origin ? {'Access-Control-Allow-Origin': origin,
@@ -49,7 +53,7 @@ export function crearServicioPatentes({consultar = consultarFuente, reservarCons
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
     if (new URL(request.url).pathname.endsWith('/status')) {
       if (request.method !== 'GET') return json(405, {error: 'metodo_no_permitido'}, cors, {Allow: 'GET, OPTIONS'});
-      return json(200, {...coverage, proveedoresConfigurados: fuentesHabilitadas(env)}, cors);
+      return json(200, {...coverage, proveedoresConfigurados: fuentesHabilitadas(env), fuentesEnLinea: consultarPublica ? ['cordoba-tsj'] : []}, cors);
     }
     if (request.method !== 'POST') return json(405, {error: 'metodo_no_permitido'}, cors, {Allow: 'POST, OPTIONS'});
     try {
@@ -61,6 +65,7 @@ export function crearServicioPatentes({consultar = consultarFuente, reservarCons
       const providers = fuentesHabilitadas(env, plate);
       let problem;
       const live = new Set();
+      let publicMatch;
       if (!best || !fields.every(key => best[key])) {
         const deadline = AbortSignal.timeout(13500);
         for (const provider of providers) {
@@ -79,11 +84,28 @@ export function crearServicioPatentes({consultar = consultarFuente, reservarCons
             if (error.code !== 'patente_sin_datos') problem ??= error;
           }
         }
+        if (consultarPublica && !matches.some(hasMakeAndModel) && problem?.code !== 'solicitud_duplicada') {
+          try {
+            const signal = AbortSignal.any([request.signal, deadline, AbortSignal.timeout(5000)]);
+            if (signal.aborted) throw fail('servicio_no_disponible', 503);
+            const vehicle = await consultarPublica({patente: plate, signal});
+            if (vehicle?.verificado !== true || vehicle.patente !== plate || !vehicle.marca) {
+              throw fail('respuesta_no_verificada', 502);
+            }
+            publicMatch = {id: 'cordoba-tsj', meta: publicSource, patente: plate,
+              marca: vehicle.marca, modelo: vehicle.modelo || null, version: null, anio: null};
+            matches.push(publicMatch);
+          } catch (error) {
+            if (error.code !== 'patente_sin_datos') problem ??= error;
+          }
+        }
       }
       if (matches.length) {
-        // A igual cantidad de datos, respetar el orden configurado entre las fuentes en línea.
+        // Córdoba sólo entra si ninguna otra coincidencia identifica marca y modelo juntos.
+        const identifiesMissingVehicle = item => item === publicMatch && hasMakeAndModel(item);
         const score = item => fields.filter(key => item[key]).length;
-        matches.sort((a, b) => score(b) - score(a) || Number(live.has(b)) - Number(live.has(a)));
+        matches.sort((a, b) => Number(identifiesMissingVehicle(b)) - Number(identifiesMissingVehicle(a))
+          || score(b) - score(a) || Number(live.has(b)) - Number(live.has(a)));
         const aviso = problem && !fields.every(key => matches[0][key]) && 'Una fuente no pudo completar la consulta. Se muestran las coincidencias disponibles.';
         return json(200, result(matches, aviso), cors);
       }
@@ -97,4 +119,4 @@ export function crearServicioPatentes({consultar = consultarFuente, reservarCons
     }
   };
 }
-export default crearServicioPatentes();
+export default crearServicioPatentes({consultarPublica: consultarCordoba});

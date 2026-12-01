@@ -1,3 +1,3 @@
-import {iniciarConsultaPatente} from './formulario.mjs?v=2';
+import {iniciarConsultaPatente} from './formulario.mjs?v=3';
 
 iniciarConsultaPatente(window);
