@@ -7,14 +7,14 @@ const ORIGIN = 'https://dattaquest.github.io';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const error = (code, status = 503) => Object.assign(new Error(code), { code, status });
 
-function json(status, data, cors, extra = {}) {
+export function json(status, data, cors, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: {
     'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...cors, ...extra,
   } });
 }
 
-async function readInput(request, kind = 'cuil') {
+export async function readJson(request) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) throw error('json_requerido', 415);
   if (Number(request.headers.get('Content-Length') || 0) > 512) throw error('demasiados_datos', 413);
   if (!request.body) throw error('json_invalido', 400);
@@ -36,6 +36,11 @@ async function readInput(request, kind = 'cuil') {
       (body.requestId !== undefined && (typeof body.requestId !== 'string' || !UUID.test(body.requestId)))) {
     throw error('dato_invalido', 400);
   }
+  return body;
+}
+
+async function readInput(request, kind = 'cuil') {
+  const body = await readJson(request);
   if (kind === 'cuil') {
     if (typeof body.dni !== 'string' || !/^\d{7,8}$/.test(body.dni) || /^0+$/.test(body.dni)) throw error('dato_invalido', 400);
     if (body.tipoClave !== undefined && !['CUIT', 'CUIL'].includes(body.tipoClave)) throw error('dato_invalido', 400);

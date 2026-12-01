@@ -46,7 +46,8 @@ function harness(module, overrides = {}) {
     DattaApi: {enabled: () => false}, ...overrides});
   context.window = context;
   runScript(context, 'otros-servicios/comun/base.js');
-  if (module) runScript(context, 'otros-servicios/' + module + '/js/consulta.js');
+  if (module === 'informacion-patentes') require('../otros-servicios/informacion-patentes/js/formulario.mjs').iniciarConsultaPatente(context);
+  else if (module) runScript(context, 'otros-servicios/' + module + '/js/consulta.js');
   return {context, elements, createdTags, async submit(value, type = 'CUIT') {
     const form = type === 'CUIL' ? elements.dqCuilForm : elements.dqForm;
     const input = type === 'CUIL' ? elements.dqCuilValue : elements.dqValue;
@@ -557,6 +558,7 @@ async function test(name, callback) { await callback(); passed++; console.log('O
   await test('patentes: base abierta ampliada, coincidencias exactas y cobertura', async () => {
     const original=JSON.parse(fs.readFileSync(path.join(root,'otros-servicios/informacion-patentes/data/transporte-escolar.json'),'utf8'));
     const expanded=JSON.parse(fs.readFileSync(path.join(root,'otros-servicios/informacion-patentes/data/vehiculos-ampliados.json'),'utf8'));
+    const regional=JSON.parse(fs.readFileSync(path.join(root,'otros-servicios/informacion-patentes/data/vehiculos-regionales.json'),'utf8'));
     const ids=['cordoba-taxis','cordoba-remises','caba-historico','salta-amt','caba-colectivos'];
     const plates=new Set(Object.keys(original.registros));
     for(const id of ids){
@@ -569,7 +571,14 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     }
     assert.equal(plates.size,15790);
     assert.ok(Object.values(original.registros).every(v=>Object.keys(v).every(k=>['marca','modelo','anio','fuente'].includes(k))));
-    const h=harness('informacion-patentes',{fetch:async url=>json(url.includes('vehiculos-ampliados')?expanded:original)});
+    for (const src of Object.values(regional.fuentes)) {
+      for (const [p, row] of Object.entries(src.registros)) {
+        assert.match(p, /^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2}|\d{3}[A-Z]{3}|[A-Z]\d{3}[A-Z]{3})$/);
+        assert.equal(row.length, 4); plates.add(p);
+      }
+    }
+    assert.equal(plates.size, 17803);
+    const h=harness('informacion-patentes',{fetch:async url=>json(url.includes('vehiculos-regionales')?regional:url.includes('vehiculos-ampliados')?expanded:original)});
     for(const id of ids){
       const source=expanded.fuentes[id].registros;
       const plate=Object.keys(source).find(p=>!Object.hasOwn(original.registros,p)&&ids.filter(i=>i!==id).every(i=>!Object.hasOwn(expanded.fuentes[i].registros,p)));
@@ -590,7 +599,9 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     await h.submit(schoolPlate);assert.equal(h.elements.dqResult.children[0].textContent,'Datos básicos del vehículo');
     const absent=['ZZ000ZZ','ZZ999ZZ','ZZZ000'].find(p=>!plates.has(p));assert.ok(absent);
     await h.submit(absent);assert.match(h.elements.dqResult.textContent,/Sin datos en las fuentes disponibles/);
-    await h.submit('A123BCD');assert.match(h.elements.dqResult.textContent,/no incluye motocicletas/);
+    await h.submit('A123BCD');assert.match(h.elements.dqResult.textContent,/cobertura de autos y motos es parcial/);
+    await h.submit('A 302 ISV');assert.match(h.elements.dqResult.textContent,/HONDA/);assert.match(h.elements.dqResult.textContent,/TRX 420FM/);
+    assert.match(h.elements.dqResult.textContent,/Inventario 2026/);
     await h.submit('invalida!');assert.match(h.elements.dqResult.textContent,/Patente no válida/);
   });
   await test('patentes: una fuente fuera de servicio no oculta resultados disponibles', async () => {

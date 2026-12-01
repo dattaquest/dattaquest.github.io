@@ -1,3 +1,4 @@
-/* Sólo URL pública del Worker autorizado. Nunca colocar aquí una API key.
- * Activar después de desplegar el conector y verificar acceso al proveedor. */
-window.DATTA_API_ENDPOINTS = {'informacion-patentes': ''};
+/* URL pública del conector. Las credenciales se configuran exclusivamente en el servidor. */
+window.DATTA_API_ENDPOINTS = Object.assign({}, window.DATTA_API_ENDPOINTS, {
+  'informacion-patentes': 'https://dattaquest-consultacuit.sizedhatch64.chatgpt.site/api/informacion-patentes'
+});

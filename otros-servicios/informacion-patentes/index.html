@@ -99,7 +99,7 @@
  <form id="dqForm" aria-busy="false" novalidate>
   <label for="dqValue" class="dq-field">Dominio / patente del vehículo</label>
   <input class="dq-input dq-patente-input" id="dqValue" name="patente" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ej.: ABC123 o AB123CD" maxlength="16" aria-describedby="dqPatenteHelp" required>
-  <p class="dq-help" id="dqPatenteHelp">Formatos de autos y motos: ABC123, AB123CD, 123ABC y A123BCD. Cobertura parcial: 15.790 patentes de vehículos publicados por distintas fuentes argentinas.</p>
+  <p class="dq-help" id="dqPatenteHelp">Formatos de autos y motos: ABC123, AB123CD, 123ABC y A123BCD. Los padrones públicos reúnen 17.803 patentes de autos, motos y otros vehículos.</p>
   <div class="dq-actions"><button class="dq-btn" type="submit">Consultar patente</button></div>
  </form>
  <div id="dqResult" class="dq-result" aria-live="polite" aria-atomic="true"></div>
@@ -107,7 +107,7 @@
  <p class="dq-vehicle-note">La identificación básica no reemplaza un informe de dominio.</p>
  <div class="dq-informe-action"><a class="dq-btn" href="../../patentes.html" onmousedown="sonido.play()">Pedir informe completo</a></div>
  </section>
- <aside class="dq-panel"><h3>Información del servicio</h3><ul class="dq-list"><li>Consultá marca, modelo, versión y año cuando estén disponibles.</li><li>No incluye información de titulares, domicilios, multas ni afectaciones legales.</li><li>Base ampliada: 15.790 patentes únicas de CABA, Córdoba y Salta. Incluye taxis, remises, transporte escolar histórico y colectivos. Todavía no cubre todo el parque automotor nacional ni las motos.</li><li>Fuentes: <a href="https://data.buenosaires.gob.ar/dataset/transportes-autorizados-pasajeros" target="_blank" rel="noopener noreferrer">Buenos Aires Data</a>, <a href="https://buenosaires.gob.ar/gcaba_historico/parque-movil" target="_blank" rel="noopener noreferrer">Parque Móvil CABA</a>, registros abiertos históricos de Córdoba y <a href="https://amtsalta.gob.ar/padron/" target="_blank" rel="noopener noreferrer">AMT Salta</a>. Se muestran los datos y su referencia temporal; no se inventan datos faltantes.</li></ul><p><a href="../radicacion/index.html">Consultar radicación de patente</a></p><p><a href="https://registrodeautomotores.com/consultar-patente/" target="_blank" rel="noopener noreferrer">Consulta básica alternativa (sitio externo)</a></p></aside></div>
+ <aside class="dq-panel"><h3>Información del servicio</h3><ul class="dq-list"><li>Consultá marca, modelo, versión y año cuando estén disponibles.</li><li>No incluye información de titulares, domicilios, multas ni afectaciones legales.</li><li>Los registros abarcan CABA y las provincias de Buenos Aires, Córdoba, Mendoza, Río Negro, Salta y Santa Fe. Incluyen vehículos particulares, motos, colectivos, taxis, remises, escolares y flotas municipales. La cobertura es parcial.</li><li>Fuentes: <a href="https://data.buenosaires.gob.ar/dataset/transportes-autorizados-pasajeros" target="_blank" rel="noopener noreferrer">Buenos Aires Data</a>, <a href="https://buenosaires.gob.ar/gcaba_historico/parque-movil" target="_blank" rel="noopener noreferrer">Parque Móvil CABA</a>, registros abiertos históricos de Córdoba y <a href="https://amtsalta.gob.ar/padron/" target="_blank" rel="noopener noreferrer">AMT Salta</a>. También se consultan publicaciones de Mendoza, Venado Tuerto, Bariloche y Bahía Blanca. <a href="https://github.com/dattaquest/dattaquest.github.io/blob/main/otros-servicios/informacion-patentes/data/FUENTE.md" target="_blank" rel="noopener noreferrer">Ver todas las fuentes y fechas</a>.</li></ul><p><a href="../radicacion/index.html">Consultar radicación de patente</a></p><p><a href="https://registrodeautomotores.com/consultar-patente/" target="_blank" rel="noopener noreferrer">Consulta básica alternativa (sitio externo)</a></p></aside></div>
  <section aria-labelledby="otrosDisponibles"><h2 id="otrosDisponibles" style="color:#f5c85f;font-size:23px;margin-top:40px">Explorá otros servicios</h2><div class="dq-services"><a class="dq-service-link" href="../prestadores/index.html"><span>Buscador de prestadores</span><small>Servicio gratuito</small></a>
 <a class="dq-service-link" href="../prefijos/index.html"><span>Prefijos telefónicos</span><small>Servicio gratuito</small></a>
 <a class="dq-service-link" href="../dolar/index.html"><span>Cotización del dólar</span><small>Servicio gratuito</small></a>
@@ -124,8 +124,8 @@
 <script src="../../index_files/navbar-dropdown.js.descarga"></script>
 <script defer src="../comun/nav.js?v=2"></script>
 <script src="../comun/base.js"></script>
-<script src="./js/config.js?v=1"></script>
+<script src="./js/config.js?v=2"></script>
 <script src="../comun/api-client.js"></script>
-<script src="./js/consulta.js?v=3"></script>
+<script type="module" src="./js/consulta.js?v=4"></script>
 </body>
 </html>
