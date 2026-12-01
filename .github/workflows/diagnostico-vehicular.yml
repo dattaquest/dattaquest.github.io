@@ -9,39 +9,62 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Verificar accesibilidad de fuentes públicas sin consultas de terceros
+      - name: Comprobar el flujo público CNRT
         run: |
           python - <<'PY'
-          import urllib.request,re,concurrent.futures,json
+          import urllib.request,urllib.parse,http.cookiejar,re,json
           from html.parser import HTMLParser
-          urls={
-          'CNRT':'https://consultapme.cnrt.gob.ar/consulta_vehiculos_habilitados',
-          'CNRT_SERVICIOS':'https://servicios.cnrt.gob.ar/vehiculos-habilitados/1',
-          'ROSARIO':'https://datosabiertos.rosario.gob.ar/api/1/metastore/schemas/dataset/items/bfb7a709-fc9e-492d-8f02-17b3d03be554',
-          'ROSARIO_DATOS':'https://datos.rosario.gob.ar/movilidad/taxis-y-remises/taxis',
-          'ROSARIO_CATALOGO':'https://datosabiertos.rosario.gob.ar/data.json',
-          }
-          class Meta(HTMLParser):
-              def __init__(self):super().__init__();self.meta=[]
+          class Form(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.active=False;self.action='';self.data={};self.options=[];self.sel=False;self.opt=None;self.btn=False;self.tables=[];self.table=None;self.row=None;self.cell=None
               def handle_starttag(self,t,attrs):
                   a=dict(attrs)
-                  if t=='form':self.meta.append((t,{k:a[k] for k in ('action','method','id','name') if k in a}))
-                  if t in ('input','select','button'):self.meta.append((t,{k:a[k] for k in ('type','id','name') if k in a}))
-                  if t=='script' and a.get('src'):self.meta.append(('script',a['src']))
-                  if t=='a' and any(x in a.get('href','').lower() for x in ('csv','dataset','recurso')):self.meta.append(('link',a['href']))
-          def check(it):
-              name,url=it
-              try:
-                  with urllib.request.urlopen(url,timeout=15) as resp: b=resp.read(5000000);ctype=resp.headers.get('Content-Type','');status=resp.status
-                  s=b.decode('utf8','replace')
-                  if 'json' in ctype:
-                      data=json.loads(s)
-                      if isinstance(data,dict):data=data.get('dataset',[data])
-                      matches=[{k:o.get(k) for k in ('identifier','title','modified','license','accessLevel','distribution')} for o in data if isinstance(o,dict) and o.get('title','').lower() in ('taxis habilitados','remises habilitados','transportes escolares habilitados','transportes especiales habilitados','transportes especiales accesibles habilitados')]
-                      return (name,status,'METADATA',matches)
-                  p=Meta();p.feed(s)
-                  return (name,status,'CAPTCHA',bool(re.search('recaptcha|hcaptcha|altcha|turnstile|captcha',s,re.I)),p.meta[:50])
-              except Exception as e:return(name,type(e).__name__,str(e)[:180])
-          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-              for v in pool.map(check,urls.items()):print('PROBE',json.dumps(v,ensure_ascii=True)[:12000])
+                  if t=='form' and a.get('id')=='vehiculos_habilitados':self.active=True;self.action=a.get('action','')
+                  if self.active and t=='input' and a.get('name'):self.data[a['name']]=a.get('value','')
+                  if self.active and t=='select' and a.get('id')=='tipoTransporte':self.sel=True;self.selname=a['name']
+                  if self.sel and t=='option':self.opt=[a.get('value',''),'', 'selected' in a]
+                  if self.active and t=='button' and a.get('name') and a.get('type')=='submit':self.data[a['name']]=a.get('value','')
+                  if t=='table':self.table=[]
+                  if self.table is not None and t=='tr':self.row=[]
+                  if self.row is not None and t in ('td','th'):self.cell=''
+              def handle_endtag(self,t):
+                  if t=='form':self.active=False
+                  if t=='select':self.sel=False
+                  if t=='option' and self.opt is not None:self.options.append(self.opt);self.opt=None
+                  if t in ('td','th') and self.cell is not None:self.row.append(' '.join(self.cell.split()));self.cell=None
+                  if t=='tr' and self.row is not None:
+                      if self.table is not None:self.table.append(self.row)
+                      self.row=None
+                  if t=='table' and self.table is not None:self.tables.append(self.table);self.table=None
+              def handle_data(self,s):
+                  if self.opt is not None:self.opt[1]+=s
+                  if self.cell is not None:self.cell+=s
+          base='https://consultapme.cnrt.gob.ar/consulta_vehiculos_habilitados'
+          op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+          def read(req):
+              with op.open(req,timeout=20) as r:return r.read(2000000).decode('utf8','replace'),r.status,r.url
+          s,code,u=read(base);p=Form();p.feed(s)
+          print('OPTIONS',json.dumps(p.options,ensure_ascii=True))
+          if re.search('recaptcha|hcaptcha|altcha|turnstile|captcha',s,re.I) or not p.action or not p.options or not p.data.get('vehiculos_habilitados[_token]'):raise SystemExit('No ordinary form available')
+          matching=[o for o in p.options if o[0] and ('interjur' in o[1].lower() or 'nacional' in o[1].lower() or 'interurb' in o[1].lower() or 'larga distancia' in o[1].lower())]
+          if not matching:matching=[o for o in p.options if o[0] and o[2]] or [o for o in p.options if o[0]]
+          if not matching:raise SystemExit('No transport category')
+          domain='LWG994'
+          data=p.data.copy();data[p.selname]=matching[0][0];data['vehiculos_habilitados[dominio]']=domain
+          target=urllib.parse.urljoin(base,p.action)
+          if urllib.parse.urlsplit(target).hostname!='consultapme.cnrt.gob.ar':raise SystemExit('Unexpected form target')
+          req=urllib.request.Request(target,data=urllib.parse.urlencode(data).encode(),headers={'Content-Type':'application/x-www-form-urlencoded','Referer':base,'Origin':'https://consultapme.cnrt.gob.ar'})
+          try:
+              result,status,url=read(req)
+              if re.search('recaptcha|hcaptcha|altcha|turnstile|captcha',result,re.I):raise SystemExit('Verification required; stopped')
+              q=Form();q.feed(result)
+              print('RESPONSE',status,urllib.parse.urlsplit(url).path,'TABLES',len(q.tables))
+              for t in q.tables:
+                  if not t:continue
+                  print('HEADERS',json.dumps(t[0],ensure_ascii=True))
+                  for row in t[1:]:
+                      if any(c.replace(' ','').upper()==domain for c in row):
+                          print('MATCH',json.dumps({k:v for k,v in zip(t[0],row) if re.fullmatch(r'(dominio|patente|marca|modelo|año|año modelo|año fabricación|marca chasis|chasis marca|modelo chasis|chasis modelo|tipo vehículo|tipo vehiculo)',k.strip(),re.I)},ensure_ascii=True))
+              print('NO_RESULT_MARKER',bool(re.search(r'no se encontr|sin resultados|no existen|no hay resultados|ningún resultado',result,re.I)))
+          except Exception as e:print('ERROR',type(e).__name__,str(e)[:180])
           PY
