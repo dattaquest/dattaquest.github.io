@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../../index_files/mbr-additional.css">
 <link rel="stylesheet" href="../comun/nav.css?v=3">
 <link rel="stylesheet" href="../comun/base.css?v=2">
-<link rel="stylesheet" href="./css/estilo.css?v=1">
+<link rel="stylesheet" href="./css/estilo.css?v=2">
 <script defer src="../comun/registro.js?v=visitas-1" data-dq-pagina="/otros-servicios/informacion-patentes/index.html"></script>
 </head>
 <body class="dq-page">
@@ -103,6 +103,21 @@
   <div class="dq-actions"><button class="dq-btn" type="submit">Consultar patente</button></div>
  </form>
  <div id="dqResult" class="dq-result" aria-live="polite" aria-atomic="true"></div>
+ <details id="dqAssisted" class="dq-assisted">
+  <summary>Importar resultado de DNRPA (consulta asistida)</summary>
+  <div class="dq-assisted-body">
+   <p>Si ya consultaste el vehículo en el portal oficial, copiá únicamente el bloque «Detalles del Vehículo» y pegalo acá. No ingreses datos del solicitante ni códigos de verificación.</p>
+   <p><a href="https://www2.jus.gov.ar/dnrpa-site/" target="_blank" rel="noopener noreferrer">Abrir portal oficial de DNRPA</a></p>
+   <form id="dqImportForm" novalidate>
+    <label class="dq-field" for="dqImportedText">Datos del vehículo copiados</label>
+    <textarea id="dqImportedText" class="dq-input dq-import-text" rows="5" maxlength="4000" autocomplete="off" spellcheck="false" placeholder="Marca …&#10;Modelo …&#10;Año …"></textarea>
+    <label class="dq-import-confirm"><input id="dqConfirmVehicle" type="checkbox"> Confirmo que los datos corresponden a la patente ingresada arriba.</label>
+    <div class="dq-actions"><button class="dq-btn dq-btn-secondary" type="submit">Importar resultado</button></div>
+   </form>
+   <p class="dq-help">La importación se procesa en tu navegador. No es una consulta automática ni verifica la autenticidad del texto.</p>
+   <div id="dqImportResult" class="dq-result" aria-live="polite" aria-atomic="true"></div>
+  </div>
+ </details>
  <noscript><p>Activá JavaScript para usar la consulta.</p></noscript>
  <p class="dq-vehicle-note">La identificación básica no reemplaza un informe de dominio.</p>
  <div class="dq-informe-action"><a class="dq-btn" href="../../patentes.html" onmousedown="sonido.play()">Pedir informe completo</a></div>
@@ -126,6 +141,7 @@
 <script src="../comun/base.js"></script>
 <script src="./js/config.js?v=1"></script>
 <script src="../comun/api-client.js"></script>
-<script src="./js/consulta.js?v=1"></script>
+<script src="./js/consulta.js?v=2"></script>
+<script src="./js/importar.js?v=1"></script>
 </body>
 </html>
