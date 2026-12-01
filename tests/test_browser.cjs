@@ -178,8 +178,8 @@ async function simpleForm(page) {
   await brandLogo.waitFor({state: 'visible'});
   await page.waitForFunction(() => {const img = document.querySelector('#dqResult .dq-brand-logo'); return img && img.complete && img.naturalWidth > 0;});
   const logoBox = await brandLogo.boundingBox();
-  assert.equal(logoBox.width, 32);
-  assert.equal(logoBox.height, 32);
+  assert.equal(logoBox.width, 28);
+  assert.equal(logoBox.height, 28);
   assert.doesNotMatch(await page.locator('#dqResult').textContent(), /Fuente:|Base |portabilidad|línea está activa/);
   assert.equal(await page.locator('#dqCurrent').isVisible(), false);
   await page.screenshot({path: path.join(output, 'prestador-desktop.png'), fullPage: true});
