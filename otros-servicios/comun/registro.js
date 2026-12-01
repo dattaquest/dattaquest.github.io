@@ -4,7 +4,7 @@
   let hints = {};
   let network = null;
   function detectNetwork() {
-    if (!window.crypto?.randomUUID || typeof AbortSignal?.timeout !== 'function') return;
+    if (!window.crypto?.randomUUID || typeof window.AbortSignal?.timeout !== 'function') return;
     if (network && Date.now() - network.started < 300000) return;
     const current = network = {id:window.crypto.randomUUID(),started:Date.now()};
     // A separate IPv4-only request also works when the collector connection uses IPv6.
@@ -61,7 +61,7 @@
   function send(payload) {
     try {
       // Simple cross-origin POST can outlive the current page during paid-form navigation.
-      void fetch(origin+'/api/eventos', {method:'POST', mode:'cors', credentials:'omit', keepalive:true,
+      void fetch(origin+(payload.visit ? '/api/visitas' : '/api/eventos'), {method:'POST', mode:'cors', credentials:'omit', keepalive:true,
         cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
         headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify(payload)}).catch(() => {});
     } catch {}
@@ -110,6 +110,57 @@
       if (typeof field?.value === 'string') campos[name]=field.value;
     }
     send({service,action,client:client(),version:2,outcome:action==='invalida'?'invalida':'ok',durationMs:0,detail:{campos}});
+  }
+  // The page tag contains a canonical path, even on payment pages with query parameters.
+  const page = document.currentScript?.dataset.dqPagina;
+  if (page && window.crypto?.getRandomValues) {
+    function uuid() {
+      if (window.crypto.randomUUID) return window.crypto.randomUUID();
+      const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      const hex = Array.from(bytes,b => b.toString(16).padStart(2,'0')).join('');
+      return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+    }
+    const visitId = uuid();
+    const visitorKey = 'dq.visitante.v1';
+    function storedVisitor() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(visitorKey));
+        if (typeof stored?.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(stored.id) &&
+            stored.expires > Date.now()) return stored.id;
+      } catch {}
+      return null;
+    }
+    function visitorId() {
+      const stored = storedVisitor();
+      if (stored) return stored;
+      const id = uuid();
+      try { localStorage.setItem(visitorKey, JSON.stringify({id, expires:Date.now()+30*86400000})); } catch {}
+      return id;
+    }
+    let sent = false;
+    function record(visitor) {
+      if (sent) return;
+      sent = true;
+      const timing = window.performance?.getEntriesByType?.('navigation')[0];
+      send({visit:{id:visitId,visitor,page,
+        http:timing?.responseStatus || null, elapsed:timing?.loadEventEnd > 0 ? Math.round(timing.loadEventEnd) : null},client:client()});
+    }
+    function visit(event) {
+      if (sent || document.prerendering) return;
+      const stored = storedVisitor();
+      if (stored) return record(stored);
+      // A simultaneous first visit in two tabs should initialize one shared ID.
+      if (event?.type !== 'pagehide' && navigator.locks?.request) {
+        navigator.locks.request(visitorKey,() => record(visitorId())).catch(() => record(visitorId()));
+      } else record(visitorId());
+    }
+    const loaded = () => setTimeout(visit,0);
+    if (document.readyState === 'complete') loaded();
+    else window.addEventListener('load',loaded,{once:true});
+    document.addEventListener('prerenderingchange',loaded,{once:true});
+    window.addEventListener('pagehide',visit,{once:true});
   }
   detectNetwork();
   const rejected=new WeakSet();

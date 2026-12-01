@@ -14,6 +14,7 @@ const requests = [];
 const pageErrors = [];
 const cuilApi = 'https://dattaquest-consultacuit.sizedhatch64.chatgpt.site/api/cuil';
 const events = [];
+const visits = [];
 const externalRequests = [];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 let browser;
@@ -81,6 +82,16 @@ async function simpleForm(page) {
       await route.fulfill({contentType: 'text/javascript', body: 'window.DATTA_API_ENDPOINTS={cuil:' + JSON.stringify(state.configured ? cuilApi : '') + '};'});
       return;
     }
+    if (url.origin === 'https://dattaquest-consultacuit.sizedhatch64.chatgpt.site' && url.pathname === '/api/visitas') {
+      const payload = JSON.parse(request.postData());
+      assert.deepEqual(Object.keys(payload).sort(), ['client','visit']);
+      assert.deepEqual(Object.keys(payload.visit).sort(), ['elapsed','http','id','page','visitor']);
+      assert.match(payload.visit.visitor,UUID);
+      assert.match(payload.visit.id,UUID);
+      assert.doesNotMatch(request.postData(), /entrada-privada|[?#]/);
+      visits.push(payload.visit);
+      return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':base}});
+    }
     if (url.origin === 'https://dattaquest-consultacuit.sizedhatch64.chatgpt.site' && url.pathname === '/api/eventos') {
       const event = JSON.parse(request.postData());
       if (event.network) {
@@ -147,6 +158,15 @@ async function simpleForm(page) {
   });
   const page = await context.newPage();
   page.on('pageerror', error => pageErrors.push(error.message));
+
+  const loadVisit = navigate => Promise.all([page.waitForResponse(res => res.url().endsWith('/api/visitas')),navigate()]);
+  await loadVisit(() => page.goto(base+'/otros-servicios/index.html?prueba=entrada-privada#entrada-privada'));
+  await loadVisit(() => page.reload());
+  assert.equal(visits.length,2);
+  assert.equal(visits[0].page,'/otros-servicios/index.html');
+  assert.equal(visits[0].visitor,visits[1].visitor);
+  assert.notEqual(visits[0].id,visits[1].id);
+  assert.equal(events.length,0);
 
   await page.goto(base + '/otros-servicios/prestadores/index.html');
   await submit(page, '11 4195 0000');
