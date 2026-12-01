@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Comprobación temporal de DNRPA · DattaQuest</title>
+<style>body{margin:0;background:#111827;color:#e5e7eb;font:16px system-ui,sans-serif}main{max-width:680px;margin:60px auto;padding:24px}h1{font-size:25px;color:#e5c363}p{line-height:1.6}#verificador{min-height:110px;margin-top:24px}</style>
+</head>
+<body><main>
+<h1>Comprobación temporal del verificador de DNRPA</h1>
+<p>Esta página comprueba si el verificador oficial admite el dominio de DattaQuest. No consulta vehículos ni guarda información.</p>
+<p id="estado" role="status">Cargando el verificador…</p>
+<div id="verificador"></div>
+<script>
+function dnrpaVerificadorListo(){
+ try{
+  grecaptcha.render('verificador',{
+   sitekey:'6Ld5ZjUUAAAAAJ7zlNNbYOQ9REJyT9LeFH13N-We',
+   size:'invisible',
+   badge:'inline',
+   callback:function(){document.getElementById('estado').textContent='El verificador emitió una respuesta; se descartó sin enviarla.';},
+   'error-callback':function(){document.getElementById('estado').textContent='Google no pudo habilitar este verificador en la página.';}
+  });
+  document.getElementById('estado').textContent='Widget cargado. El mensaje de Google indica si este dominio está admitido.';
+ }catch(e){document.getElementById('estado').textContent='No se pudo cargar el verificador.';}
+}
+</script>
+<script src="https://www.google.com/recaptcha/api.js?onload=dnrpaVerificadorListo&amp;render=explicit&amp;hl=es-419" async defer></script>
+</main></body></html>
