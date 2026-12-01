@@ -2,7 +2,7 @@
 
 Página: `otros-servicios/informacion-patentes/index.html`.
 
-La consulta utiliza exclusivamente el contrato documentado de [Clasificar API V2](https://clasific.ar/docs/v2/vehicles) para identificación básica. El plan Free documenta 200 consultas al mes; se limita el uso en el Worker a un máximo de seis al día. El proveedor no garantiza cobertura de todas las patentes ni una búsqueda nueva en el plan gratuito. Los formatos de motos no están documentados por esa API; la interfaz informa el límite y ofrece la consulta externa manual de referencia. No se usan endpoints privados, CAPTCHA ni mecanismos de evasión.
+La consulta funciona con los archivos locales descritos en [Fuentes de Información de patentes](../otros-servicios/informacion-patentes/data/FUENTE.md). La cobertura abierta es parcial y no necesita cuenta ni clave. Opcionalmente, el Worker utiliza el contrato documentado de [Clasificar API V2](https://clasific.ar/docs/v2/vehicles) para identificación básica. El plan Free documenta 200 consultas al mes; se limita el uso en el Worker a un máximo de seis al día. El proveedor no garantiza cobertura de todas las patentes ni una búsqueda nueva en el plan gratuito. Los formatos de motos no están documentados por esa API; la interfaz informa el límite y ofrece la consulta externa manual de referencia. No se usan endpoints privados, CAPTCHA ni mecanismos de evasión.
 
 ## Activación (pendiente de credenciales y despliegue)
 
@@ -12,4 +12,4 @@ La consulta utiliza exclusivamente el contrato documentado de [Clasificar API V2
 4. Comprobar `/api/status`, después realizar una consulta autorizada y verificar coincidencia del dominio y datos. La presencia de configuración no acredita una consulta exitosa.
 5. En `otros-servicios/informacion-patentes/js/config.js` configurar la URL HTTPS pública del Worker terminada en `/api/informacion-patentes`.
 
-El Worker devuelve únicamente patente, marca, modelo, versión (si es informada por separado) y año. Las consultas sin datos, límites y errores se presentan como tales. No se deduce el año ni se divide el modelo para inventar una versión. Hasta completar estos pasos, el formulario informa que la fuente no está habilitada y el usuario puede abrir la herramienta externa manualmente. El botón Pedir informe completo lleva a la página propia patentes.html.
+El Worker devuelve únicamente patente, marca, modelo, versión (si es informada por separado) y año. Las consultas sin datos, límites y errores se presentan como tales. No se deduce el año ni se divide el modelo para inventar una versión. Hasta completar estos pasos, el formulario consulta exclusivamente la base abierta local; cuando no hay coincidencias, informa que no hay datos en las fuentes disponibles. El botón Pedir informe completo lleva a la página propia patentes.html.

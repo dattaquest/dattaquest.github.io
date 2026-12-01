@@ -554,42 +554,76 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     assert.equal(h.context.turnstile, undefined);
   });
 
-  await test('patentes: consulta en la base abierta y sin datos inventados', async () => {
-    const data = JSON.parse(fs.readFileSync(path.join(root,'otros-servicios/informacion-patentes/data/transporte-escolar.json'),'utf8'));
-    const plate=Object.keys(data.registros)[0];
-    assert.ok(plate);
-    assert.ok(Object.values(data.registros).every(v=>Object.keys(v).every(k=>['marca','modelo','anio','fuente'].includes(k))));
-    const h=harness('informacion-patentes',{fetch:async url=>{assert.match(url,/transporte-escolar\.json/);return json(data);}});
-    await h.submit(plate.toLowerCase());
-    assert.equal(h.elements.dqResult.children[0].textContent,'Datos básicos del vehículo');
-    assert.deepEqual(fields(h.elements.dqResult),[
-      ['Patente: ',plate],['Marca / descripción según fuente: ',data.registros[plate].marca],
-      ['Modelo: ',data.registros[plate].modelo||'No separado en la fuente'],['Versión: ','No informado'],
-      ['Año: ',data.registros[plate].anio],['Fuente: ','Buenos Aires Data — Transporte de escolares (cobertura parcial)']
-    ]);
-    const absent=['ZZ000ZZ','ZZ999ZZ','ZZZ000'].find(p=>!Object.hasOwn(data.registros,p));
-    assert.ok(absent);
-    await h.submit(absent);
-    assert.match(h.elements.dqResult.textContent,/Sin datos en las fuentes disponibles/);
-    await h.submit('A123BCD');
-    assert.match(h.elements.dqResult.textContent,/no incluye motocicletas/);
-    await h.submit('invalida!');
-    assert.match(h.elements.dqResult.textContent,/Patente no válida/);
+  await test('patentes: base abierta ampliada, coincidencias exactas y cobertura', async () => {
+    const original=JSON.parse(fs.readFileSync(path.join(root,'otros-servicios/informacion-patentes/data/transporte-escolar.json'),'utf8'));
+    const expanded=JSON.parse(fs.readFileSync(path.join(root,'otros-servicios/informacion-patentes/data/vehiculos-ampliados.json'),'utf8'));
+    const ids=['cordoba-taxis','cordoba-remises','caba-historico','salta-amt','caba-colectivos'];
+    const plates=new Set(Object.keys(original.registros));
+    for(const id of ids){
+      const entries=Object.entries(expanded.fuentes[id].registros);
+      assert.ok(entries.length>100);
+      for(const [p,row] of entries){
+        assert.match(p,/^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2})$/);
+        assert.equal(row.length,4);assert.ok(row.every(v=>typeof v==='string'));plates.add(p);
+      }
+    }
+    assert.equal(plates.size,15790);
+    assert.ok(Object.values(original.registros).every(v=>Object.keys(v).every(k=>['marca','modelo','anio','fuente'].includes(k))));
+    const h=harness('informacion-patentes',{fetch:async url=>json(url.includes('vehiculos-ampliados')?expanded:original)});
+    for(const id of ids){
+      const source=expanded.fuentes[id].registros;
+      const plate=Object.keys(source).find(p=>!Object.hasOwn(original.registros,p)&&ids.filter(i=>i!==id).every(i=>!Object.hasOwn(expanded.fuentes[i].registros,p)));
+      if(!plate)continue;
+      const row=source[plate];
+      await h.submit(plate.toLowerCase());
+      assert.equal(h.elements.dqResult.children[0].textContent,'Datos básicos del vehículo');
+      const f=fields(h.elements.dqResult);
+      assert.deepEqual(f[0],['Patente: ',plate]);
+      assert.equal(f[1][1],row[0]||'No informado');
+      assert.equal(f[2][1],row[1]||'No informado');
+      assert.equal(f[3][1],row[2]||'No informado');
+      assert.equal(f[4][1],row[3]||'No informado');
+      if(id==='caba-colectivos')assert.equal(f[2][0],'Modelo del chasis: ');
+      if(id.startsWith('cordoba-'))assert.match(h.elements.dqResult.textContent,/histórico/);
+    }
+    const schoolPlate=Object.keys(original.registros)[0];
+    await h.submit(schoolPlate);assert.equal(h.elements.dqResult.children[0].textContent,'Datos básicos del vehículo');
+    const absent=['ZZ000ZZ','ZZ999ZZ','ZZZ000'].find(p=>!plates.has(p));assert.ok(absent);
+    await h.submit(absent);assert.match(h.elements.dqResult.textContent,/Sin datos en las fuentes disponibles/);
+    await h.submit('A123BCD');assert.match(h.elements.dqResult.textContent,/no incluye motocicletas/);
+    await h.submit('invalida!');assert.match(h.elements.dqResult.textContent,/Patente no válida/);
   });
-  await test('patentes: error de la base se distingue de falta de coincidencias', async () => {
-    const h=harness('informacion-patentes',{fetch:async()=>{throw Error('offline');}});
+  await test('patentes: una fuente fuera de servicio no oculta resultados disponibles', async () => {
+    const original={schema:1,fuentes:[{id:0}],registros:{ABC123:{marca:'MARCA ESCOLAR',modelo:'',anio:'2015',fuente:0}}};
+    const h=harness('informacion-patentes',{fetch:async url=>{if(url.includes('vehiculos-ampliados'))throw Error('offline');return json(original);}});
+    await h.submit('ABC123');assert.match(h.elements.dqResult.textContent,/MARCA ESCOLAR/);assert.match(h.elements.dqResult.textContent,/Una de las bases no pudo cargarse/);
+    await h.submit('ABC124');assert.match(h.elements.dqResult.textContent,/Base técnica temporalmente no disponible/);
+  });
+  await test('patentes: conflicto de datos no mezcla marcas, modelos y años', async () => {
+    const original={schema:1,fuentes:[{id:0}],registros:{ABC123:{marca:'MARCA A',modelo:'',anio:'2015',fuente:0}}};
+    const sources=Object.fromEntries(['cordoba-taxis','cordoba-remises','caba-historico','salta-amt','caba-colectivos'].map(id=>[id,{registros:{}}]));
+    sources['salta-amt'].registros.ABC123=['MARCA B','MODELO B','','2020'];
+    const expanded={schema:2,fuentes:sources};
+    const h=harness('informacion-patentes',{fetch:async url=>json(url.includes('vehiculos-ampliados')?expanded:original)});
     await h.submit('ABC123');
-    assert.match(h.elements.dqResult.textContent,/Base técnica temporalmente no disponible/);
+    const f=fields(h.elements.dqResult);
+    assert.deepEqual(f[1],['Marca: ','MARCA B']);
+    assert.deepEqual(f[2],['Modelo: ','MODELO B']);
+    assert.deepEqual(f[4],['Año: ','2020']);
+    assert.match(h.elements.dqResult.textContent,/Otra fuente con diferencias/);
+    assert.match(h.elements.dqResult.textContent,/MARCA A/);
+  });
+  await test('patentes: error de ambas bases se distingue de falta de coincidencias', async () => {
+    const h=harness('informacion-patentes',{fetch:async()=>{throw Error('offline');}});
+    await h.submit('ABC123');assert.match(h.elements.dqResult.textContent,/Base técnica temporalmente no disponible/);
   });
   await test('patentes: conector habilitado conserva prioridad y recurre a datos abiertos', async () => {
     const fixture={schema:1,fuentes:[{id:0}],registros:{ABC123:{marca:'MARCA DE PRUEBA',modelo:'MODELO DE PRUEBA',anio:'2015',fuente:0}}};
+    const sources=Object.fromEntries(['cordoba-taxis','cordoba-remises','caba-historico','salta-amt','caba-colectivos'].map(id=>[id,{registros:{}}]));
     let remote=true;
-    const h=harness('informacion-patentes',{fetch:async()=>json(fixture),DattaApi:{enabled:()=>true,request:async()=>{if(!remote)throw Object.assign(Error(),{code:'patente_sin_datos'});return {verificado:true,patente:'ABC123',marca:'MARCA API',modelo:'MODELO API',version:'VERSIÓN API',anio:2020};}}});
-    await h.submit('ABC123');
-    assert.match(h.elements.dqResult.textContent,/MARCA API/);
-    remote=false;
-    await h.submit('ABC123');
-    assert.match(h.elements.dqResult.textContent,/MARCA DE PRUEBA/);
+    const h=harness('informacion-patentes',{fetch:async url=>json(url.includes('vehiculos-ampliados')?{schema:2,fuentes:sources}:fixture),DattaApi:{enabled:()=>true,request:async()=>{if(!remote)throw Object.assign(Error(),{code:'patente_sin_datos'});return {verificado:true,patente:'ABC123',marca:'MARCA API',modelo:'MODELO API',version:'VERSIÓN API',anio:2020};}}});
+    await h.submit('ABC123');assert.match(h.elements.dqResult.textContent,/MARCA API/);
+    remote=false;await h.submit('ABC123');assert.match(h.elements.dqResult.textContent,/MARCA DE PRUEBA/);
   });
 
   console.log('\n' + passed + ' pruebas de frontend aprobadas.');
