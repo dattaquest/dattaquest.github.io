@@ -1,4 +1,5 @@
 // Contratos de producción. Sólo se consultan los proveedores elegidos por el operador.
+import {consultarRegCheck} from './regcheck-patentes.mjs';
 import {consultarInformacionPatente} from './clasificar-patentes.mjs';
 import {carPlate, validPlate, normalizarPatente, text, year} from '../../otros-servicios/informacion-patentes/js/padrones.mjs';
 
@@ -14,8 +15,8 @@ function checkPlates(expected, ...values) {
   const ids = values.filter(value => value != null);
   if (!ids.length || ids.some(value => normalizarPatente(value) !== expected)) throw fail('respuesta_no_verificada', 502);
 }
-async function fetchJson(url, {apiKey, fetchImpl, signal, body}, allow422 = false) {
-  const headers = {'Accept': 'application/json', 'Authorization': 'Bearer ' + apiKey};
+async function fetchJson(url, {apiKey, fetchImpl, signal, body, authHeaders}, allow422 = false) {
+  const headers = {'Accept': 'application/json', ...(authHeaders ?? {'Authorization': 'Bearer ' + apiKey})};
   if (body) headers['Content-Type'] = 'application/json';
   const response = await fetchImpl(url, {
     method: body ? 'POST' : 'GET', headers, signal, redirect: 'error', cache: 'no-store',
@@ -61,22 +62,39 @@ async function verifik(options) {
   checkPlates(options.patente, d.plate);
   return technical(options.patente, d.brand, d.model, d.version, d.year);
 }
+async function motorstory(options) {
+  const {data, status} = await fetchJson('https://qxrfzhwnvmzexcrmthea.supabase.co/functions/v1/plate-lookup', {
+    ...options,
+    body: {plate: options.patente, country: 'AR'},
+    authHeaders: {'X-API-Key': options.apiKey, apikey: options.gatewayKey}
+  });
+  if (status !== 200 || data.country !== 'AR') throw fail('respuesta_no_verificada', 502);
+  checkPlates(options.patente, data.plate);
+  if (data.tier === 'no_data' && ['not_found', 'no_history'].includes(data.reason)) throw fail('patente_sin_datos', 404);
+  if (!['summary', 'badge'].includes(data.tier) || !data.vehicle) throw fail('respuesta_no_verificada', 502);
+  return technical(options.patente, data.vehicle.brand, data.vehicle.model, null, data.vehicle.year);
+}
 const providers = {
+  regcheck: {name: 'RegCheck', secret: 'REGCHECK_USERNAME', plates: carPlate, query: consultarRegCheck},
   clasificar: {name: 'Clasificar', secret: 'CLASIFICAR_API_KEY', plates: carPlate, query: consultarInformacionPatente},
   argenapi: {name: 'ArgenAPI', secret: 'ARGENAPI_PATENTES_API_KEY', plates: carPlate, query: argenapi},
   chasis: {name: 'Chasis', secret: 'CHASIS_API_KEY', plates: validPlate, query: chasis},
-  verifik: {name: 'Verifik', secret: 'VERIFIK_TOKEN', plates: /^[A-Z]{2}\d{3}[A-Z]{2}$/, query: verifik}
+  verifik: {name: 'Verifik', secret: 'VERIFIK_TOKEN', plates: /^[A-Z]{2}\d{3}[A-Z]{2}$/, query: verifik},
+  motorstory: {name: 'Motorstory', secret: 'MOTORSTORY_API_KEY', gatewaySecret: 'MOTORSTORY_GATEWAY_KEY', plates: carPlate, query: motorstory}
 };
+const configured = key => typeof key === 'string' && /^[\x21-\x7e]+$/.test(key.trim());
 export function fuentesHabilitadas(env, plate) {
   const names = String(env.PATENTES_PROVIDER ?? 'clasificar').split(',').map(name => name.trim().toLowerCase());
   return [...new Set(names)].filter(id => {
     if (!Object.hasOwn(providers, id)) return false;
-    const provider = providers[id], key = env[provider.secret];
-    return typeof key === 'string' && /^[\x21-\x7e]+$/.test(key.trim()) && (!plate || provider.plates.test(plate));
+    const provider = providers[id];
+    return configured(env[provider.secret]) && (!provider.gatewaySecret || configured(env[provider.gatewaySecret]))
+      && (!plate || provider.plates.test(plate));
   });
 }
 export async function consultarFuente(id, patente, env, {fetchImpl = fetch, signal} = {}) {
-  const {query, name, secret} = providers[id];
-  const result = await query({patente, apiKey: env[secret].trim(), fetchImpl, signal});
+  const {query, name, secret, gatewaySecret} = providers[id];
+  const gatewayKey = gatewaySecret ? env[gatewaySecret].trim() : undefined;
+  const result = await query({patente, apiKey: env[secret].trim(), gatewayKey, fetchImpl, signal});
   return {...result, fuente: name};
 }

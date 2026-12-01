@@ -578,7 +578,35 @@ async function test(name, callback) { await callback(); passed++; console.log('O
       }
     }
     assert.equal(plates.size, 17803);
-    const h=harness('informacion-patentes',{fetch:async url=>json(url.includes('vehiculos-regionales')?regional:url.includes('vehiculos-ampliados')?expanded:original)});
+    const local = new Map([
+      ['transporte-escolar', original], ['vehiculos-ampliados', expanded], ['vehiculos-regionales', regional]
+    ]);
+    for (const name of ['vehiculos-arba', 'vehiculos-federales', 'vehiculos-consultados', 'vehiculos-entrerrianos']) {
+      const data = JSON.parse(fs.readFileSync(path.join(root, 'otros-servicios/informacion-patentes/data', name + '.json'), 'utf8'));
+      assert.equal(data.schema, 3);
+      for (const source of Object.values(data.fuentes)) {
+        assert.ok(source.nombre && source.fecha && source.url);
+        for (const [plate, row] of Object.entries(source.registros)) {
+          assert.match(plate, /^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2}|\d{3}[A-Z]{3}|[A-Z]\d{3}[A-Z]{3})$/);
+          assert.equal(row.length, 4);
+          assert.ok(row.every(value => typeof value === 'string'));
+          plates.add(plate);
+        }
+      }
+      local.set(name, data);
+    }
+    assert.equal(plates.size, 29470);
+    const h=harness('informacion-patentes',{fetch:async url=>{
+      const name = url.match(/data\/([a-z-]+)\.json/)[1];
+      assert.ok(local.has(name));
+      return json(local.get(name));
+    }});
+    await h.submit('cqk-929');
+    assert.deepEqual(fields(h.elements.dqResult).slice(0,5).map(row => row[1]),
+      ['CQK929','RENAULT','MEGANE RT DT BIC','No informado','1999']);
+    await h.submit('AD946XK');
+    assert.deepEqual(fields(h.elements.dqResult).slice(1,5).map(row => row[1]),
+      ['TOYOTA','HILUX','4X4 D/C SRX 2.8 TDI 6 A/T','No informado']);
     for(const id of ids){
       const source=expanded.fuentes[id].registros;
       const plate=Object.keys(source).find(p=>!Object.hasOwn(original.registros,p)&&ids.filter(i=>i!==id).every(i=>!Object.hasOwn(expanded.fuentes[i].registros,p)));

@@ -1,0 +1,47 @@
+{
+  "schema": 3,
+  "fuentes": {
+    "registro-automotores-consulta": {
+      "nombre": "Registro de Automotores (sitio privado) — consulta individual",
+      "fecha": "30/11/2026",
+      "url": "https://registrodeautomotores.com/consultar-patente/",
+      "historico": false,
+      "registros": {
+        "CQK929": [
+          "RENAULT",
+          "MEGANE RT DT BIC",
+          "",
+          "1999"
+        ]
+      }
+    },
+    "lanus-amip": {
+      "nombre": "Municipalidad de Lanús — AMIP, consulta individual",
+      "fecha": "30/11/2026",
+      "url": "https://consultaweb.lanus.gob.ar/consultadeuda/",
+      "historico": false,
+      "registros": {
+        "KAY815": [
+          "RENAULT",
+          "KANGOO CONFORT 1.6 CD SVT 1PL",
+          "",
+          "2011"
+        ]
+      }
+    },
+    "todoautopartes-consulta": {
+      "nombre": "TodoAutopartes — consulta individual por patente",
+      "fecha": "30/11/2026",
+      "url": "https://todoautopartes.com.ar/",
+      "historico": false,
+      "registros": {
+        "CQK929": [
+          "RENAULT",
+          "MEGANE RT DT BIC",
+          "",
+          "1999"
+        ]
+      }
+    }
+  }
+}

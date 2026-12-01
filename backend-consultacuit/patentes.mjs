@@ -1,13 +1,18 @@
 import escolar from '../otros-servicios/informacion-patentes/data/transporte-escolar.json' with {type: 'json'};
 import ampliados from '../otros-servicios/informacion-patentes/data/vehiculos-ampliados.json' with {type: 'json'};
 import regionales from '../otros-servicios/informacion-patentes/data/vehiculos-regionales.json' with {type: 'json'};
+import arba from '../otros-servicios/informacion-patentes/data/vehiculos-arba.json' with {type: 'json'};
+import federales from '../otros-servicios/informacion-patentes/data/vehiculos-federales.json' with {type: 'json'};
+import entrerrianos from '../otros-servicios/informacion-patentes/data/vehiculos-entrerrianos.json' with {type: 'json'};
+import consultados from '../otros-servicios/informacion-patentes/data/vehiculos-consultados.json' with {type: 'json'};
 import {buscarEnPadrones, fields, normalizarPatente} from '../otros-servicios/informacion-patentes/js/padrones.mjs';
 import {consultarFuente, fuentesHabilitadas} from '../backend-cloudflare/proveedores/datos-vehiculares.mjs';
 import {argentinaQuotaWindow} from '../backend-cloudflare/cuotas.mjs';
 import {json, makeLimiter, readJson} from './service.mjs';
 
 const origin = 'https://dattaquest.github.io';
-const sources = [...Object.values(ampliados.fuentes), ...Object.values(regionales.fuentes)];
+const bases = [ampliados, regionales, arba, federales, entrerrianos, consultados];
+const sources = bases.flatMap(base => Object.values(base.fuentes));
 const plates = new Set(Object.keys(escolar.registros));
 for (const source of sources) for (const plate of Object.keys(source.registros)) plates.add(plate);
 const coverage = {patentesUnicas: plates.size, fuentesAbiertas: sources.length + 1};
@@ -51,10 +56,11 @@ export function crearServicioPatentes({consultar = consultarFuente, reservarCons
       const input = await readJson(request), plate = normalizarPatente(input.patente);
       if (!plate) throw fail('dato_invalido', 400);
       if (!await limite(request)) throw fail('limite_consultas', 429);
-      const matches = buscarEnPadrones(plate, escolar, ampliados, regionales);
+      const matches = buscarEnPadrones(plate, escolar, ...bases);
       const best = matches[0], requestId = input.requestId || crypto.randomUUID();
       const providers = fuentesHabilitadas(env, plate);
       let problem;
+      const live = new Set();
       if (!best || !fields.every(key => best[key])) {
         const deadline = AbortSignal.timeout(13500);
         for (const provider of providers) {
@@ -65,18 +71,22 @@ export function crearServicioPatentes({consultar = consultarFuente, reservarCons
               signal: AbortSignal.any([deadline, request.signal, AbortSignal.timeout(6500)])
             });
             const item = {...remote, id: provider, meta: {nombre: remote.fuente, kind: 'standard', fecha: 'Consulta en línea'}};
+            live.add(item);
             matches.push(item);
-            // Ante igual cantidad de campos preferir la consulta nacional. Nunca unir filas discrepantes.
-            const score = value => fields.filter(key => value[key]).length;
-            matches.sort((a,b) => score(b) - score(a) || Number(b === item) - Number(a === item));
-            return json(200, result(matches), cors);
+            if (fields.every(key => item[key])) break;
           } catch (error) {
             if (error.code === 'solicitud_duplicada') {problem = error; break;}
             if (error.code !== 'patente_sin_datos') problem ??= error;
           }
         }
       }
-      if (matches.length) return json(200, result(matches, problem && 'La consulta nacional no pudo completarse. Se muestran los datos del padrón público.'), cors);
+      if (matches.length) {
+        // A igual cantidad de datos, respetar el orden configurado entre las fuentes en línea.
+        const score = item => fields.filter(key => item[key]).length;
+        matches.sort((a, b) => score(b) - score(a) || Number(live.has(b)) - Number(live.has(a)));
+        const aviso = problem && !fields.every(key => matches[0][key]) && 'Una fuente no pudo completar la consulta. Se muestran las coincidencias disponibles.';
+        return json(200, result(matches, aviso), cors);
+      }
       if (problem) throw problem;
       return json(404, {error: 'patente_sin_datos'}, cors);
     } catch (error) {

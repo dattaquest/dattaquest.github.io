@@ -26,14 +26,14 @@ function match(plate, id, row, meta) {
   const item = {patente: plate, id, meta, marca: text(make), modelo: text(model), version: text(trim), anio: year(modelYear)};
   return fields.some(key => item[key]) ? item : null;
 }
-export function buscarEnPadrones(plate, escolar, ampliados, regionales) {
+export function buscarEnPadrones(plate, escolar, ...bases) {
   const matches = [];
   const entry = escolar?.registros[plate];
   if (entry?.fuente === 0) {
     const item = match(plate, 'caba-escolares', [entry.marca, entry.modelo, '', entry.anio], sourceMeta['caba-escolares']);
     if (item) matches.push(item);
   }
-  for (const base of [ampliados, regionales]) {
+  for (const base of bases) {
     for (const [id, source] of Object.entries(base?.fuentes || {})) {
       if (!Object.hasOwn(source.registros, plate)) continue;
       const meta = sourceMeta[id] || {nombre: text(source.nombre), fecha: text(source.fecha), kind: 'standard', historico: source.historico === true};

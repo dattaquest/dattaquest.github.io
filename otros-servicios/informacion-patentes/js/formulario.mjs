@@ -1,4 +1,4 @@
-import {buscarEnPadrones, validarBase, normalizarPatente, text, year, fields} from './padrones.mjs';
+import {buscarEnPadrones, validarBase, normalizarPatente, text, year, fields} from './padrones.mjs?v=2';
 
 export function iniciarConsultaPatente({document, fetch, DattaApi, DattaUtil}) {
  const form=document.getElementById('dqForm'), input=document.getElementById('dqValue'), button=form.querySelector('button[type=submit]');
@@ -38,7 +38,11 @@ export function iniciarConsultaPatente({document, fetch, DattaApi, DattaUtil}) {
    const outcomes = await Promise.allSettled([
      load('./data/transporte-escolar.json?v=1', 1),
      load('./data/vehiculos-ampliados.json?v=1', 2),
-     load('./data/vehiculos-regionales.json?v=1', 3)
+     load('./data/vehiculos-regionales.json?v=1', 3),
+     load('./data/vehiculos-arba.json?v=1', 3),
+     load('./data/vehiculos-federales.json?v=1', 3),
+     load('./data/vehiculos-entrerrianos.json?v=1', 3),
+     load('./data/vehiculos-consultados.json?v=1', 3)
    ]);
    return {
      matches: buscarEnPadrones(plate, ...outcomes.map(value => value.value)),
