@@ -6,20 +6,29 @@ import federales from '../otros-servicios/informacion-patentes/data/vehiculos-fe
 import entrerrianos from '../otros-servicios/informacion-patentes/data/vehiculos-entrerrianos.json' with {type: 'json'};
 import consultados from '../otros-servicios/informacion-patentes/data/vehiculos-consultados.json' with {type: 'json'};
 import publicaciones from '../otros-servicios/informacion-patentes/data/vehiculos-publicaciones.json' with {type: 'json'};
-import {buscarEnPadrones, fields, normalizarPatente} from '../otros-servicios/informacion-patentes/js/padrones.mjs';
+import vpgn from '../otros-servicios/informacion-patentes/data/vehiculos-vpgn.json' with {type: 'json'};
+import {partesArba} from './arba-historico.mjs';
+import {consultarCargasCNRT} from './cnrt-cargas.mjs';
+import {buscarEnPadrones, fields, normalizarPatente, segmentoAutomotor} from '../otros-servicios/informacion-patentes/js/padrones.mjs';
 import {consultarFuente, fuentesHabilitadas} from '../backend-cloudflare/proveedores/datos-vehiculares.mjs';
 import {argentinaQuotaWindow} from '../backend-cloudflare/cuotas.mjs';
 import {json, makeLimiter, readJson} from './service.mjs';
 import {consultarCordoba} from './cordoba-vehiculos.mjs';
 
 const origin = 'https://dattaquest.github.io';
-const bases = [ampliados, regionales, arba, federales, entrerrianos, consultados, publicaciones];
-const sources = bases.flatMap(base => Object.values(base.fuentes));
+const bases = [ampliados, regionales, arba, federales, entrerrianos, consultados, publicaciones, vpgn];
+const todos = [...bases, ...partesArba];
+const idsFuentes = new Set(todos.flatMap(base => Object.keys(base.fuentes)));
 const plates = new Set(Object.keys(escolar.registros));
-for (const source of sources) for (const plate of Object.keys(source.registros)) plates.add(plate);
-const coverage = {patentesUnicas: plates.size, fuentesAbiertas: sources.length + 1};
+for (const base of todos) {
+  for (const source of Object.values(base.fuentes)) {
+    for (const plate of Object.keys(source.registros)) plates.add(plate);
+  }
+}
+const coverage = {patentesUnicas: plates.size, fuentesAbiertas: idsFuentes.size + 1};
 plates.clear();
 const publicSource = {nombre: 'Poder Judicial de Córdoba — consulta pública de vehículos', kind: 'standard', fecha: 'Consulta en línea'};
+const fuenteCargas = {nombre: 'CNRT — Transporte de cargas', kind: 'chasis', tipoAnio: 'modelo-chasis', fecha: 'Consulta en línea'};
 const hasMakeAndModel = item => Boolean(item.marca && item.modelo);
 const fail = (code, status) => Object.assign(new Error(code), {code, status});
 
@@ -41,9 +50,9 @@ async function reservar(env, proveedor, requestId) {
 function result(matches, aviso) {
   const [best] = matches;
   return {verificado: true, patente: best.patente, marca: best.marca || null, modelo: best.modelo || null,
-    version: best.version || null, anio: Number(best.anio) || null, fuente: best.meta.nombre, ...(best.meta.tipoAnio ? {tipoAnio: best.meta.tipoAnio} : {}), coincidencias: matches, ...(aviso ? {aviso} : {})};
+    version: best.version || null, anio: Number(best.anio) || null, fuente: best.meta.nombre, ...(best.meta.tipoAnio ? {tipoAnio: best.meta.tipoAnio} : {}), ...(best.meta.tipoVersion ? {tipoVersion: best.meta.tipoVersion} : {}), coincidencias: matches, ...(aviso ? {aviso} : {})};
 }
-export function crearServicioPatentes({consultar = consultarFuente, consultarPublica = null, reservarConsulta = reservar, limite = makeLimiter(Date.now)} = {}) {
+export function crearServicioPatentes({consultar = consultarFuente, consultarPublica = null, consultarCargas = null, reservarConsulta = reservar, limite = makeLimiter(Date.now)} = {}) {
   return async function handle(request, env) {
     const requestOrigin = request.headers.get('Origin');
     const cors = {Vary: 'Origin', ...(requestOrigin === origin ? {'Access-Control-Allow-Origin': origin,
@@ -53,14 +62,15 @@ export function crearServicioPatentes({consultar = consultarFuente, consultarPub
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
     if (new URL(request.url).pathname.endsWith('/status')) {
       if (request.method !== 'GET') return json(405, {error: 'metodo_no_permitido'}, cors, {Allow: 'GET, OPTIONS'});
-      return json(200, {...coverage, proveedoresConfigurados: fuentesHabilitadas(env), fuentesEnLinea: consultarPublica ? ['cordoba-tsj'] : []}, cors);
+      return json(200, {...coverage, proveedoresConfigurados: fuentesHabilitadas(env), fuentesEnLinea: [consultarPublica && 'cordoba-tsj', consultarCargas && 'cnrt-cargas'].filter(Boolean)}, cors);
     }
     if (request.method !== 'POST') return json(405, {error: 'metodo_no_permitido'}, cors, {Allow: 'POST, OPTIONS'});
     try {
       const input = await readJson(request), plate = normalizarPatente(input.patente);
       if (!plate) throw fail('dato_invalido', 400);
       if (!await limite(request)) throw fail('limite_consultas', 429);
-      const matches = buscarEnPadrones(plate, escolar, ...bases);
+      const shard = segmentoAutomotor(plate);
+      const matches = buscarEnPadrones(plate, escolar, ...bases, partesArba[shard]);
       const best = matches[0], requestId = input.requestId || crypto.randomUUID();
       const providers = fuentesHabilitadas(env, plate);
       let problem;
@@ -99,6 +109,26 @@ export function crearServicioPatentes({consultar = consultarFuente, consultarPub
             if (error.code !== 'patente_sin_datos') problem ??= error;
           }
         }
+        // La CNRT publica el año modelo del chasis. Sirve para una patente desconocida
+        // y para completar la referencia de los vehículos pesados de ENARGAS.
+        const necesitaCargas = !matches.some(hasMakeAndModel)
+          || (matches.some(item => item.id === 'enargas-vpgn') && !matches.some(item => item.anio));
+        if (consultarCargas && shard !== null && necesitaCargas && problem?.code !== 'solicitud_duplicada') {
+          try {
+            const signal = AbortSignal.any([deadline, request.signal, AbortSignal.timeout(8000)]);
+            if (signal.aborted) throw fail('servicio_no_disponible', 503);
+            const chasis = await consultarCargas({patente: plate, signal});
+            if (chasis !== null) {
+              if (chasis?.patente !== plate || !chasis.marcaChasis || !Number.isInteger(chasis.anioModeloChasis)) {
+                throw fail('respuesta_no_verificada', 502);
+              }
+              matches.push({id: 'cnrt-cargas', meta: fuenteCargas, patente: plate,
+                marca: chasis.marcaChasis, modelo: null, version: null, anio: chasis.anioModeloChasis});
+            }
+          } catch (error) {
+            if (error.code !== 'patente_sin_datos') problem ??= error;
+          }
+        }
       }
       if (matches.length) {
         // Córdoba sólo entra si ninguna otra coincidencia identifica marca y modelo juntos.
@@ -119,4 +149,4 @@ export function crearServicioPatentes({consultar = consultarFuente, consultarPub
     }
   };
 }
-export default crearServicioPatentes({consultarPublica: consultarCordoba});
+export default crearServicioPatentes({consultarPublica: consultarCordoba, consultarCargas: consultarCargasCNRT});

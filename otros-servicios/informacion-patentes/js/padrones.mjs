@@ -1,5 +1,10 @@
 export const validPlate=/^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2}|\d{3}[A-Z]{3}|[A-Z]\d{3}[A-Z]{3})$/;
  export const carPlate=/^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2})$/;
+// Última cifra del bloque numérico de un dominio de automotor argentino.
+export function segmentoAutomotor(plate) {
+  if (!carPlate.test(plate)) return null;
+  return Number(plate.length === 6 ? plate[5] : plate[4]);
+}
  export const text=value=>typeof value==='string'&&value.trim().length<=200?value.trim():'';
  export const year=value=>(typeof value==='number'||typeof value==='string')&&/^\d{4}$/.test(String(value))&&Number(value)>=1886&&Number(value)<=new Date().getFullYear()+1?String(value):'';
 
@@ -37,6 +42,7 @@ export function buscarEnPadrones(plate, escolar, ...bases) {
     for (const [id, source] of Object.entries(base?.fuentes || {})) {
       if (!Object.hasOwn(source.registros, plate)) continue;
       const meta = sourceMeta[id] || {nombre: text(source.nombre), fecha: text(source.fecha), kind: 'standard', historico: source.historico === true,
+        ...(source.tipoVersion === 'denominacion' ? {tipoVersion: 'denominacion'} : {}),
         ...(source.tipoAnio === 'fabricacion' ? {tipoAnio: 'fabricacion'} : {})};
       const item = match(plate, id, source.registros[plate], meta);
       if (item) matches.push(item);

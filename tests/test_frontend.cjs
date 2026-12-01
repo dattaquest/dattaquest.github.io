@@ -581,7 +581,7 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     const local = new Map([
       ['transporte-escolar', original], ['vehiculos-ampliados', expanded], ['vehiculos-regionales', regional]
     ]);
-    for (const name of ['vehiculos-arba', 'vehiculos-federales', 'vehiculos-consultados', 'vehiculos-entrerrianos', 'vehiculos-publicaciones']) {
+    for (const name of ['vehiculos-arba', 'vehiculos-federales', 'vehiculos-consultados', 'vehiculos-entrerrianos', 'vehiculos-publicaciones', 'vehiculos-vpgn']) {
       const data = JSON.parse(fs.readFileSync(path.join(root, 'otros-servicios/informacion-patentes/data', name + '.json'), 'utf8'));
       assert.equal(data.schema, 3);
       for (const source of Object.values(data.fuentes)) {
@@ -595,15 +595,37 @@ async function test(name, callback) { await callback(); passed++; console.log('O
       }
       local.set(name, data);
     }
-    assert.equal(plates.size, 35738);
+    const {segmentoAutomotor} = require('../otros-servicios/informacion-patentes/js/padrones.mjs');
+    for (let shard = 0; shard < 10; shard++) {
+      const name = 'arba-historico/' + shard;
+      const data = JSON.parse(fs.readFileSync(path.join(root, 'otros-servicios/informacion-patentes/data', name + '.json'), 'utf8'));
+      for (const fuente of Object.values(data.fuentes)) {
+        for (const [p, row] of Object.entries(fuente.registros)) {
+          assert.equal(segmentoAutomotor(p),shard);
+          assert.equal(row.length,4); assert.equal(row[3],'');
+          assert.ok(row[0] && row[1]); plates.add(p);
+        }
+      }
+      local.set(name,data);
+    }
+    assert.equal(plates.size, 113547);
+    const descargados = [];
     const h=harness('informacion-patentes',{fetch:async url=>{
-      const name = url.match(/data\/([a-z-]+)\.json/)[1];
+      const name = url.match(/data\/([a-z0-9/-]+)\.json/)[1];
+      descargados.push(name);
       assert.ok(local.has(name));
       return json(local.get(name));
     }});
     await h.submit('cqk-929');
     assert.deepEqual(fields(h.elements.dqResult).slice(0,5).map(row => row[1]),
       ['CQK929','RENAULT','MEGANE RT DT BIC','No informado','1999']);
+    assert.deepEqual(descargados.filter(n => n.startsWith('arba-historico/')),['arba-historico/9']);
+    await h.submit('NTB 460');
+    assert.deepEqual(fields(h.elements.dqResult).slice(1,5).map(row => row[1]),['TOYOTA','ETIOS XLS 1.5 M/T','No informado','2014']);
+    assert.match(h.elements.dqResult.textContent,/Herbo Express/);
+    await h.submit('AA005JH');
+    assert.deepEqual(fields(h.elements.dqResult).slice(1,5).map(row => row[1]),['FORD','FOCUS','4P 2.0L N MT SE','No informado']);
+    assert.match(h.elements.dqResult.textContent,/detalle según ARBA/);
     await h.submit('AA039XO');
     assert.ok(fields(h.elements.dqResult).some(row => row[0] === 'Año de fabricación: ' && row[1] === '2016'));
     await h.submit('AG051OI');
@@ -664,9 +686,10 @@ async function test(name, callback) { await callback(); passed++; console.log('O
   await test('patentes: conector habilitado conserva prioridad y recurre a datos abiertos', async () => {
     const fixture={schema:1,fuentes:[{id:0}],registros:{ABC123:{marca:'MARCA DE PRUEBA',modelo:'MODELO DE PRUEBA',anio:'2015',fuente:0}}};
     const sources=Object.fromEntries(['cordoba-taxis','cordoba-remises','caba-historico','salta-amt','caba-colectivos'].map(id=>[id,{registros:{}}]));
-    let remote=true;
-    const h=harness('informacion-patentes',{fetch:async url=>json(url.includes('vehiculos-ampliados')?{schema:2,fuentes:sources}:fixture),DattaApi:{enabled:()=>true,request:async()=>{if(!remote)throw Object.assign(Error(),{code:'patente_sin_datos'});return {verificado:true,patente:'ABC123',marca:'MARCA API',modelo:'MODELO API',version:'VERSIÓN API',anio:2020};}}});
+    let remote=true, localCalls=0;
+    const h=harness('informacion-patentes',{fetch:async url=>{localCalls++;return json(url.includes('vehiculos-ampliados')?{schema:2,fuentes:sources}:fixture);},DattaApi:{enabled:()=>true,request:async()=>{if(!remote)throw Object.assign(Error(),{code:'patente_sin_datos'});return {verificado:true,patente:'ABC123',marca:'MARCA API',modelo:'MODELO API',version:'VERSIÓN API',anio:2020};}}});
     await h.submit('ABC123');assert.match(h.elements.dqResult.textContent,/MARCA API/);
+    assert.equal(localCalls,0);
     remote=false;await h.submit('ABC123');assert.match(h.elements.dqResult.textContent,/MARCA DE PRUEBA/);
   });
 

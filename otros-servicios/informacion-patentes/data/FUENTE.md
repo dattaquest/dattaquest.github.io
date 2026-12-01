@@ -1,6 +1,6 @@
 # Fuentes de Información de patentes
 
-La base abierta contiene **35.738 dominios únicos**, entre ellos **5.279 con formato de moto**. Los dos archivos originales conservan sus 15.790 dominios. El archivo adicional `vehiculos-regionales.json` aporta 2.013 dominios distintos. A esos 17.803 se sumaron primero 11.667 dominios y luego otros 6.268. Un dominio que aparece en varias fuentes se cuenta una sola vez en el total.
+La base abierta contiene **113.547 dominios únicos**, entre ellos **5.279 con formato de moto**. Se incorporaron **77.809** a los 35.738 de la edición anterior. De ese total, 76.872 corresponden a nóminas históricas de ARBA, 936 a ENARGAS después de cruzar ambos padrones y uno a la patente NTB460. Cada dominio se cuenta una vez. Para 13.801 dominios hay al menos una fuente que publica marca, modelo y año juntos. Ese recuento incluye años de fabricación identificados como tales.
 
 | Fuente | Registros válidos | Referencia |
 |---|---:|---|
@@ -19,10 +19,30 @@ La base abierta contiene **35.738 dominios únicos**, entre ellos **5.279 con fo
 | Provincia de Buenos Aires, ARBA | 2.655 | [Listado público](https://www.arba.gov.ar/DominiosRetenidos/DominiosRetenidos.asp?apartado=AUTO). 2.385 dominios del corte 27/11/2026 y 270 adicionales de 16/10/2026. |
 | Entre Ríos, Contaduría General | 3.838 | [Cuenta 2024](https://www.entrerios.gov.ar/contaduria/anio2024/Anexo/Vehiculos/AnexoVehiculos.pdf) y [cuenta 2023](https://www.entrerios.gov.ar/contaduria/anio2023/Anexo/Vehiculos/AnexoVehiculo.pdf). 3.806 dominios del ejercicio 2024 y 32 adicionales de 2023. |
 | Ministerio de Seguridad, plan de 2021 | 5.176 | [Disposición 2/2021](https://www.argentina.gob.ar/normativa/nacional/disposici%C3%B3n-2-2021-349082/texto). Cuatro anexos históricos. Gendarmería 2.530, Policía Federal 1.880, Prefectura 321, Policía de Seguridad Aeroportuaria 446. Un dominio aparece en dos anexos. |
-| Registro de Automotores, sitio privado | 1 | [Formulario público](https://registrodeautomotores.com/consultar-patente/). Consulta individual del 30/11/2026. |
-| TodoAutopartes, sitio privado | 1 | [Buscador público de repuestos por patente](https://todoautopartes.com.ar/). El 30/11/2026 el formulario confirmó para CQK929 la misma marca, modelo y año que Registro de Automotores. |
-| AutoCentral | 2 | [Búsqueda de autopartes por patente](https://www.autocentral.ar/). Consultas individuales de CQK929 y AA127TE, ya presentes en otras fuentes. |
+| Registro de Automotores, sitio privado | 2 | [Formulario público](https://registrodeautomotores.com/consultar-patente/). Consulta de CQK929 y captura del resultado de NTB460 aportada por el usuario. |
+| TodoAutopartes, sitio privado | 2 | [Buscador público de repuestos por patente](https://todoautopartes.com.ar/). El 30/11/2026 el formulario confirmó para CQK929 y NTB460 la misma marca, modelo y año que Registro de Automotores. |
+| AutoCentral | 3 | [Búsqueda de autopartes por patente](https://www.autocentral.ar/). Consultas individuales de CQK929, NTB460 y AA127TE, ya presentes en otras fuentes. |
 | Municipalidad de Lanús, AMIP | 1 | [Formulario público](https://consultaweb.lanus.gob.ar/consultadeuda/). Consulta individual del 30/11/2026, contrastada con la [resolución de marzo de 2019, página 105](https://www.lanus.gob.ar/documentos-oficiales/813/resoluciones-marzo-2019/descargar#page=105). |
+
+## Nuevas fuentes de identificación
+
+| Fuente | Fichas incorporadas | Alcance técnico |
+|---|---:|---|
+| ARBA, 25 archivos históricos de 2015 a 2026 | 76.946 | Marca y modelo. En 57.996 de los 76.872 dominios nuevos hay también un detalle literal de versión, motor, transmisión, carrocería o equipamiento. Los archivos carecen de año modelo. [Listado oficial](https://www.arba.gov.ar/DominiosRetenidos/DominiosRetenidos.asp?apartado=AUTO) |
+| ENARGAS, vehículos pesados a gas natural | 1.097 | Marca y modelo por dominio. Edición del 18/03/2026. [Nómina nacional VPGN](https://www.enargas.gov.ar/secciones/gas-natural-comprimido/listado_vpgn_habilitados.pdf) |
+| Herbo Express | 1 | Identifica NTB460 como Toyota Etios 1.5 16V MT de 2014. [Formulario de baterías](https://express.herbobaterias.com/buscador) |
+| CNRT, transporte de cargas | Consulta en línea | Marca y año modelo del chasis según el padrón de transporte. El formulario se consulta por un dominio exacto. [Consulta pública de vehículos habilitados](https://consultapme.cnrt.gob.ar/vehiculos_habilitados) |
+
+Los 25 CSV de ARBA contienen 155.425 filas antes de deduplicar. Setenta y cuatro fichas históricas corroboran un dominio de la base anterior. Cada dominio conserva la edición más reciente con su descripción. Veinticuatro ediciones aportan al menos una fila tras la deduplicación. La restante participa del contraste. Se excluyeron las discrepancias de descripción entre cortes y se conservó sólo el texto técnico. Cinco archivos de 2015 a 2017 se reproducen desde copias fechadas de las publicaciones oficiales en Internet Archive. El importador fija los 25 originales por SHA-256.
+
+La nómina de ENARGAS y la consulta de la CNRT tienen coberturas distintas. Por ejemplo, ENARGAS identifica al Scania R 410 A4X2 con dominio AE351IV. Una consulta exacta a la CNRT permite mostrar además el año modelo del chasis que ese organismo informa. Cada campo conserva su fuente.
+
+```sh
+python herramientas/importar_arba_historico.py --archivos /tmp/dq-arba
+python herramientas/importar_patentes_vpgn.py --salida otros-servicios/informacion-patentes/data/vehiculos-vpgn.json
+```
+
+El segundo comando requiere Poppler. El primero genera diez archivos de índice por última cifra del bloque numérico del dominio. El navegador sólo necesita el segmento correspondiente para la búsqueda de respaldo.
 
 ## Procedencia y atribución
 
@@ -60,7 +80,7 @@ python herramientas/importar_patentes_federales.py
 
 Los PDF de Entre Ríos requieren Poppler. Los anexos federales también requieren PyMuPDF. En ambos casos los importadores fijan los archivos originales por SHA-256. Las fichas individuales conservan una referencia a su formulario de origen en `vehiculos-consultados.json`.
 
-## Publicaciones incorporadas en la última ampliación
+## Ampliación anterior de 36 publicaciones
 
 Se agregaron 6.268 patentes distintas a las 29.470 anteriores. En las filas parciales se conserva cada campo comprobado. Los avisos de remate identifican las unidades en la fecha publicada. Una mención histórica no establece propiedad, venta, infracción ni situación vigente.
 

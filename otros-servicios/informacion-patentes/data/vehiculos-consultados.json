@@ -12,6 +12,12 @@
           "MEGANE RT DT BIC",
           "",
           "1999"
+        ],
+        "NTB460": [
+          "TOYOTA",
+          "ETIOS XLS 1.5 M/T",
+          "",
+          "2014"
         ]
       }
     },
@@ -40,6 +46,12 @@
           "MEGANE RT DT BIC",
           "",
           "1999"
+        ],
+        "NTB460": [
+          "TOYOTA",
+          "ETIOS XLS 1.5 M/T",
+          "",
+          "2014"
         ]
       }
     },
@@ -60,6 +72,26 @@
           "PARTNER CONFORT 1.4",
           "",
           "2016"
+        ],
+        "NTB460": [
+          "TOYOTA",
+          "ETIOS XLS 1.5 M/T",
+          "",
+          "2014"
+        ]
+      }
+    },
+    "herbo-express-consulta": {
+      "nombre": "Herbo Express — identificación para batería por patente",
+      "fecha": "30/11/2026",
+      "url": "https://express.herbobaterias.com/buscador",
+      "historico": false,
+      "registros": {
+        "NTB460": [
+          "TOYOTA",
+          "ETIOS 1.5 16V MT",
+          "",
+          "2014"
         ]
       }
     }

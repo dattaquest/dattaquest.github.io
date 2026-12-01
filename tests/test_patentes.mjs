@@ -11,7 +11,7 @@ const request = (patente, id) => new Request(BASE, {method:'POST', headers:{Orig
 const handle = crearServicioPatentes({limite: async()=>true});
 test('API pública con padrones, moto e histórico; distingue ausencias y formatos inválidos', async () => {
   const status = await (await handle(new Request(BASE + '/status'), {})).json();
-  assert.deepEqual(status, {patentesUnicas:35738, fuentesAbiertas:60, proveedoresConfigurados:[], fuentesEnLinea:[]});
+  assert.deepEqual(status, {patentesUnicas:113547, fuentesAbiertas:86, proveedoresConfigurados:[], fuentesEnLinea:[]});
   for (const [plate, make, model, year] of [['AC884SI','NISSAN','VERSA ADVANCE MT PURE DRIVE F2',2018],['cqk-929','RENAULT','MEGANE RT DT BIC',1999],['AA 071 XM','RENAULT','KANGOO PH3 CONFORT 1.6 DCI 5A',2016],['a302isv','HONDA','TRX 420FM',2026],['ICE-618','FORD','RANGER XL 4X2 3.0 TDI',2009],['817EAS','GUERRERO','110',null]]) {
     const response = await handle(request(plate), {});
     assert.equal(response.headers.get('Access-Control-Allow-Origin'),ORIGIN);
@@ -132,7 +132,7 @@ test('el servicio publicado resuelve por Córdoba sin claves, sin red externa en
     return Response.json({d: {IsSuccess: true, ObjectData: [{Dominio: dominio, Modelo: 'CHEVROLET CLASSIC SPIRIT 1.4'}]}});
   });
   const status = await (await servicioPublicado(new Request(BASE + '/status'), {})).json();
-  assert.deepEqual(status.fuentesEnLinea, ['cordoba-tsj']);
+  assert.deepEqual(status.fuentesEnLinea, ['cordoba-tsj','cnrt-cargas']);
   assert.deepEqual(status.proveedoresConfigurados, []);
   const hit = await servicioPublicado(request('ILT-885'), {});
   assert.equal(hit.status, 200);
@@ -142,6 +142,36 @@ test('el servicio publicado resuelve por Córdoba sin claves, sin red externa en
   assert.equal(ficha.coincidencias[0].id, 'cordoba-tsj');
   assert.equal((await servicioPublicado(request('CQK929'), {})).status, 200);
   assert.equal(mockFetch.mock.callCount(), 1);
+});
+
+test('la CNRT complementa a ENARGAS con el año modelo del chasis, sin sustituir la ficha técnica', async () => {
+  const consultas = [];
+  const servicio = crearServicioPatentes({limite:async () => true, consultarCargas:async ({patente}) => {
+    consultas.push(patente);
+    return {patente, marcaChasis:'SCANIA', anioModeloChasis:2020, permiso:'no exportar'};
+  }});
+  const resp = await servicio(request('AE351IV'), {});
+  const ficha = await resp.json();
+  assert.equal(resp.status,200);
+  assert.equal(ficha.modelo,'R 410 A4X2');
+  assert.equal(ficha.anio,null);
+  const chasis = ficha.coincidencias.find(row => row.id === 'cnrt-cargas');
+  assert.equal(chasis.anio,2020);
+  assert.equal(chasis.meta.tipoAnio,'modelo-chasis');
+  assert.equal(chasis.modelo,null);
+  assert.doesNotMatch(JSON.stringify(ficha),/no exportar/);
+  await servicio(request('NTB460'),{});
+  await servicio(request('A112ABC'),{});
+  assert.deepEqual(consultas,['AE351IV']);
+});
+
+test('la CNRT distingue una consulta vacía, una respuesta de otra patente y una caída', async () => {
+  const consulta = async fn => crearServicioPatentes({limite:async () => true, consultarCargas:fn})(request('ZZ999ZZ'),{});
+  assert.equal((await consulta(async () => null)).status,404);
+  assert.equal((await consulta(async () => ({patente:'AA000BB',marcaChasis:'FORD',anioModeloChasis:2011}))).status,502);
+  assert.equal((await consulta(async () => {throw Object.assign(Error(),{code:'servicio_no_disponible',status:503});})).status,503);
+  const body = await (await consulta(async ({patente}) => ({patente,marcaChasis:'SCANIA',anioModeloChasis:2020}))).json();
+  assert.equal(body.marca,'SCANIA'); assert.equal(body.anio,2020); assert.equal(body.tipoAnio,'modelo-chasis');
 });
 
 test('Córdoba se consulta sólo si todos los resultados previos carecen de marca o modelo, sin reservar cuota pública', async t => {

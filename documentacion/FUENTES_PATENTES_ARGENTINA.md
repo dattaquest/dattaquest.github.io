@@ -1,6 +1,28 @@
 # Fuentes argentinas de información vehicular por patente
 
-**Revisión del 30 de noviembre de 2026.** El catálogo de DattaQuest reúne **35.738 patentes distintas**. Se agregaron **6.268** a las 29.470 anteriores. Las **60 fuentes y ediciones** incluyen publicaciones históricas, padrones y comprobaciones individuales. Una institución puede tener varias ediciones. [Buscador](https://dattaquest.github.io/otros-servicios/informacion-patentes/) · [Estado de la API](https://dattaquest-consultacuit.sizedhatch64.chatgpt.site/api/informacion-patentes/status)
+**Revisión del 30 de noviembre de 2026.** DattaQuest reúne **113.547 patentes distintas**, **77.809 más** que en la edición anterior. El índice contiene **86 fuentes y ediciones**. Las distintas publicaciones de un organismo cuentan por separado y las consultas en línea de la CNRT y del TSJ de Córdoba se informan aparte. [Buscador](https://dattaquest.github.io/otros-servicios/informacion-patentes/) · [Estado de la API](https://dattaquest-consultacuit.sizedhatch64.chatgpt.site/api/informacion-patentes/status)
+
+## Resultados por patente en comercios y organismos
+
+| Fuente | Prueba y resultado | Incorporación |
+|---|---|---|
+| Registro de Automotores, AutoCentral y TodoAutopartes | Para NTB460 la captura muestra **Toyota · ETIOS XLS 1.5 M/T · 2014**. Las consultas a AutoCentral y TodoAutopartes devolvieron la misma ficha. Los tres coinciden también para CQK929. | Fichas individuales con procedencia. Los sitios pueden compartir proveedor. [Registro de Automotores](https://registrodeautomotores.com/consultar-patente/) · [AutoCentral](https://www.autocentral.ar/) · [TodoAutopartes](https://todoautopartes.com.ar/) |
+| Herbo Express | Para NTB460 identificó **Toyota Etios 1.5 16V MT, 2014**. Para CQK929 indicó que no pudo identificar el vehículo. | Confirmación adicional para NTB460. [Buscador por patente](https://express.herbobaterias.com/buscador) |
+| SKF y Mundo Talleres | SKF identificó NTB460 como Toyota Etios 1.5 16V MT. Mundo Talleres ofreció piezas del Etios 1.5 y aplicó el filtro 2016. | El año de compatibilidad de un repuesto queda fuera del campo año del vehículo. [SKF](https://catalogoskf.com.ar/) · [Mundo Talleres](https://mundotalleres.net.ar/) |
+| ARBA | Se procesaron 25 CSV históricos de 2015 a 2026. AA005JH figura como **Ford Focus 4P 2.0L N MT SE**. | **76.872 patentes nuevas** y 74 confirmaciones de dominios previos. Las filas contienen la denominación técnica. [ARBA](https://www.arba.gov.ar/DominiosRetenidos/DominiosRetenidos.asp?apartado=AUTO) · [Origen de los archivos](../herramientas/importar_arba_historico.py) |
+| ENARGAS y CNRT | ENARGAS identifica AE351IV como **Scania R 410 A4X2** y la CNRT devuelve marca de chasis Scania y año modelo del chasis 2020. | **1.097 fichas** de pesados a gas, de las cuales 936 agregan un dominio tras el cruce con ARBA. El conector de cargas consulta por dominio en línea. [ENARGAS](https://www.enargas.gov.ar/secciones/gas-natural-comprimido/listado_vpgn_habilitados.pdf) · [CNRT](https://consultapme.cnrt.gob.ar/vehiculos_habilitados) |
+| CENT / UTN | En el ámbito del transporte habilitado, AE351IV devolvió tres revisiones técnicas. CQK929 y NTB460 carecían de revisiones registradas. | El historial muestra tipo, fecha, vencimiento y resultado de revisión. [CENT](https://www.cent.utn.edu.ar/rto/) |
+| ATM Misiones y Rentas Córdoba | Misiones reconoció el dominio de control AC209NS. El manual lo ilustra como Fiat Argo Drive 1.3 de 2018 y la consulta en línea sólo informó el estado de cuenta. Rentas Córdoba reconoció ILT885 y ofreció generar un informe. Ninguno aportó una ficha de NTB460 o CQK929. | Los ejemplos de los manuales se mantuvieron fuera del índice. [ATM Misiones](https://sinclavefiscal.atm.misiones.gob.ar/sc/automotor/emision_ba_ipa) · [Manual, pág. 7](https://atmisiones.gob.ar/wp-content/uploads/2024/02/Emision-Boleta-IPA-Sin-Clave-Fiscal.pdf#page=7) · [Rentas Córdoba](https://www.rentascordoba.gob.ar/gestiones/informe/detalle/automotor) |
+| Entre Ríos, Provincia de Buenos Aires y Rosario | ATER documenta un certificado por dominio con marca, modelo y año que requiere verificación. La consulta VTV bonaerense quedó en la pantalla de verificación. Rosario cataloga transportes escolares, especiales y especiales accesibles. Las descargas no respondieron durante la prueba. | Fuentes documentadas para comprobación manual. [ATER](https://www.ater.gob.ar/ater2/tramites/verComponenteTramite.asp?IdTramite=1054&webPresencial=W) · [VTV](https://www.vtv.gba.gob.ar/consultar-vtv) · [Rosario, especiales](https://datosabiertos.rosario.gob.ar/dataset/b3487254-8fc7-4af6-b4b5-615a3564dda9) |
+
+## Integraciones para terceros
+
+| Proveedor | Campos y acceso |
+|---|---|
+| Clasificar | API por patente con marca, modelo y año. Anuncia 200 consultas mensuales gratis. La cuenta de DattaQuest puede generar su clave en el panel. El conector ya está implementado. [Documentación](https://clasific.ar/docs/v2/vehicles) · [Plan](https://clasific.ar/precios-api) · [Claves](https://clasific.ar/account/keys) |
+| Multas.ar | API comercial por patente con marca, modelo y año. Ofrece una operación asíncrona, con Bearer propio, autorización de IP y créditos. El informe básico incluye también datos de titularidad. El contrato público describe el webhook y la consulta de estado. Pendiente de acceso de producción. [Documentación](https://multas.ar/api-titularidad) |
+| Promotive Group | Desarrolla el catálogo de SKF y comercializa Catálogo 360 para integrar identificación de productos y vehículos con tiendas y ERP. Acceso por acuerdo. No se identificó un endpoint público por dominio para terceros. [Servicios de Promotive](https://promotive.la/services.html) · [Catálogo SKF](https://catalogoskf.com.ar/) |
+| InfoAuto, SIOMAA, Experta y CESVI | InfoAuto y sus integradores ofrecen fichas, catálogos y valuaciones. SIOMAA ofrece estadísticas del parque. Experta documenta cotización y CESVI, peritajes y repuestos. Las páginas revisadas no documentan una búsqueda nacional de una patente específica para terceros. [InfoAuto](https://www.infoauto.com.ar/) · [SIOMAA](https://ar.siomaa.com/) · [Experta](https://autos-developers.apiexperta.com.ar/) · [CESVI](https://www.cesvi.com.ar/Landings/SistemaORION/) |
 
 ## Caso de prueba CQK929
 
@@ -12,7 +34,7 @@
 | Transporte y controles sectoriales | CNRT Pasajeros y Cargas, ASSAl y el registro judicial cordobés devolvieron cero coincidencias dentro de sus respectivos ámbitos. ASSAl devolvió fabricante bajo «Modelo» y categoría de refrigeración bajo «Marca» para dos controles positivos, `OER743` y `AG667RY`. [CNRT](https://consultapme.cnrt.gob.ar/vehiculos_habilitados) · [ASSAl](https://www.assal.gov.ar/uta/) · [Registro cordobés](https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/VehiculosSecuestrados.aspx) |
 | Otros formularios | Informe de Dominio y el buscador de Clasificar pidieron completar una verificación. Nuevos Neumáticos indicó que su consulta por patente estaba indisponible. [Informe de Dominio](https://informededominio.com/consulta-de-patente/) · [Clasificar](https://clasific.ar/) · [Nuevos Neumáticos](https://nuevosneumaticos.com.ar/) |
 
-## Las 36 fuentes y ediciones incorporadas
+## Ampliación anterior de 36 fuentes y ediciones
 
 Las publicaciones aportaron 6.279 fichas antes de descontar repeticiones dentro del catálogo nuevo y coincidencias con el anterior. Las fichas conservan el documento y su fecha para que pueda comprobarse el origen de cada campo. El archivo de datos incluye los enlaces individuales de las 36 incorporaciones. [Índice y registros por publicación](../otros-servicios/informacion-patentes/data/vehiculos-publicaciones.json)
 
