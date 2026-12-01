@@ -570,6 +570,11 @@ a:hover {
   color: #111111;
   font-weight: bold; 
 }
+
+a[class*="linkes"] {
+  color: #03C7DE;
+  font-weight: bold; 
+}
 .mbr-plan-header.bg-primary .mbr-plan-subtitle,
 .mbr-plan-header.bg-primary .mbr-plan-price-desc {
   color: #aff6fe;
