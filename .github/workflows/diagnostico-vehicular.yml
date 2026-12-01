@@ -47,7 +47,7 @@ jobs:
           print('OPTIONS',json.dumps(p.options,ensure_ascii=True))
           if re.search('recaptcha|hcaptcha|altcha|turnstile|captcha',s,re.I) or not p.action or not p.options or not p.data.get('vehiculos_habilitados[_token]'):raise SystemExit('No ordinary form available')
           matching=[o for o in p.options if o[0] and ('interjur' in o[1].lower() or 'nacional' in o[1].lower() or 'interurb' in o[1].lower() or 'larga distancia' in o[1].lower())]
-          if not matching:matching=[o for o in p.options if o[0] and o[2]] or [o for o in p.options if o[0]]
+          if not matching:matching=[o for o in p.options if o[0]=='pa']
           if not matching:raise SystemExit('No transport category')
           domain='LWG994'
           data=p.data.copy();data[p.selname]=matching[0][0];data['vehiculos_habilitados[dominio]']=domain
@@ -67,4 +67,17 @@ jobs:
                           print('MATCH',json.dumps({k:v for k,v in zip(t[0],row) if re.fullmatch(r'(dominio|patente|marca|modelo|año|año modelo|año fabricación|marca chasis|chasis marca|modelo chasis|chasis modelo|tipo vehículo|tipo vehiculo)',k.strip(),re.I)},ensure_ascii=True))
               print('NO_RESULT_MARKER',bool(re.search(r'no se encontr|sin resultados|no existen|no hay resultados|ningún resultado',result,re.I)))
           except Exception as e:print('ERROR',type(e).__name__,str(e)[:180])
+          PY
+      - name: Localizar archivos abiertos de transporte escolar GCBA
+        run: |
+          python - <<'PY'
+          import urllib.request,json,concurrent.futures
+          urls=['https://data.buenosaires.gob.ar/api/3/action/package_show?id=transportes-autorizados-pasajeros','https://data.buenosaires.gob.ar/api/3/action/package_show?id=juqdkmgo-211','https://data.buenosaires.gob.ar/api/3/action/resource_show?id=juqdkmgo-2119-resource']
+          def run(url):
+              try:
+                  with urllib.request.urlopen(url,timeout=10) as r:d=json.load(r)
+                  a=d.get('result',{})
+                  print('GCBA',url,'LICENSE',a.get('license_id'),a.get('license_url'),'RESOURCES',json.dumps([{k:q.get(k) for k in ('name','format','url','last_modified')} for q in a.get('resources',[a])],ensure_ascii=True))
+              except Exception as e:print('GCBA_ERROR',url,type(e).__name__,str(e)[:100])
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:list(ex.map(run,urls))
           PY
