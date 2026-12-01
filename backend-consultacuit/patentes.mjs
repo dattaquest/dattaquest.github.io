@@ -115,7 +115,7 @@ export function crearServicioPatentes({consultar = consultarFuente, consultarPub
           || (matches.some(item => item.id === 'enargas-vpgn') && !matches.some(item => item.anio));
         if (consultarCargas && shard !== null && necesitaCargas && problem?.code !== 'solicitud_duplicada') {
           try {
-            const signal = AbortSignal.any([deadline, request.signal, AbortSignal.timeout(8000)]);
+            const signal = AbortSignal.any([deadline, request.signal]);
             if (signal.aborted) throw fail('servicio_no_disponible', 503);
             const chasis = await consultarCargas({patente: plate, signal});
             if (chasis !== null) {

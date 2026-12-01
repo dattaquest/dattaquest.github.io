@@ -17,7 +17,7 @@ function mockServer({data = grid([example]), changeForm = x => x, changeListing 
   const fetchImpl = async (url, options) => {
     const address = new URL(url);
     calls.push(address.pathname);
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     assert.ok(options.signal instanceof AbortSignal);
     assert.equal(address.origin, new URL(endpoint).origin);
     if (calls.length === 1) {
@@ -109,4 +109,28 @@ test('propaga la cancelación al transporte sin incluir información de la sesi�
     assert.equal(init.signal.aborted, true);
     throw new Error('upstream URL con un token de sesión');
   }}), error => error.code === 'servicio_no_disponible' && error.message === 'servicio_no_disponible');
+});
+
+test('una redirección interrumpe la búsqueda antes de enviar datos al destino', async () => {
+  let solicitudes = 0;
+  const fetchImpl = async (_url, init) => {
+    solicitudes++;
+    assert.equal(init.redirect, 'manual');
+    return new Response('', {status: 302, headers: {Location: 'https://destino.invalid/'}});
+  };
+  await assert.rejects(consultarCargasCNRT({patente: plate, fetchImpl}), {code: 'respuesta_no_verificada'});
+  assert.equal(solicitudes, 1);
+});
+
+test('lee las cookies de cada encabezado con la interfaz de Workers', async () => {
+  const {fetchImpl: upstream} = mockServer({});
+  const fetchImpl = async (url, init) => {
+    const res = await upstream(url, init);
+    res.headers.getAll = name => {
+      assert.equal(name, 'Set-Cookie');
+      return res.headers.getSetCookie();
+    };
+    return res;
+  };
+  assert.equal((await consultarCargasCNRT({patente: plate, fetchImpl})).anioModeloChasis, 2020);
 });

@@ -39,8 +39,8 @@ async function readLimited(response, type, limit) {
 }
 
 function sessionCookie(headers) {
-  const cookies = typeof headers.getSetCookie === 'function'
-    ? headers.getSetCookie() : [headers.get('set-cookie') || ''];
+  const cookies = typeof headers.getAll === 'function' ? headers.getAll('Set-Cookie')
+    : typeof headers.getSetCookie === 'function' ? headers.getSetCookie() : [headers.get('set-cookie') || ''];
   const sessions = new Set();
   for (const cookie of cookies) {
     const match = /(?:^|,\s*)(PHPSESSID=[A-Za-z0-9,-]{8,128})(?=;|,\s|$)/.exec(cookie);
@@ -70,9 +70,9 @@ function locateGrid(html, plate, formFields) {
   if (typeof address !== 'string' || !address.startsWith('/vehiculo_cargas/grid?')) throw fail();
   const url = new URL(address, origin);
   if (url.origin !== origin || url.pathname !== '/vehiculo_cargas/grid' || url.hash) throw fail();
-  const expected = new URLSearchParams(Object.entries(formFields).map(([key, val]) => ['data[' + key + ']', val]));
-  if ([...url.searchParams].length !== expected.size ||
-      [...expected].some(([key, val]) => url.searchParams.get(key) !== val)) throw fail();
+  const expected = Object.entries(formFields).map(([key, val]) => ['data[' + key + ']', val]);
+  if ([...url.searchParams].length !== expected.length ||
+      expected.some(([key, val]) => url.searchParams.get(key) !== val)) throw fail();
   const tableFields = {sEcho: '1', iColumns: '12', sColumns: ','.repeat(11), iDisplayStart: '0',
     iDisplayLength: '10', iSortCol_0: '0', sSortDir_0: 'asc', iSortingCols: '1'};
   for (const [key, value] of Object.entries(tableFields)) url.searchParams.set(key, value);
@@ -105,27 +105,42 @@ export async function consultarCargasCNRT({patente, fetchImpl = fetch, signal}) 
   const deadline = AbortSignal.timeout(12000);
   const activeSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
   let cookie;
+  let stage = 'formulario';
+  let http = 0;
   async function request(url, init = {}) {
     const headers = new Headers(init.headers);
     if (cookie) headers.set('Cookie', cookie);
-    const response = await fetchImpl(url, {...init, headers, redirect: 'error', signal: activeSignal, cache: 'no-store'});
-    if (response.redirected) throw fail();
+    http = 0;
+    const response = await fetchImpl(url, {...init, headers, redirect: 'manual', signal: activeSignal, cache: 'no-store'});
+    http = response.status;
+    if (response.redirected || (http >= 300 && http < 400)) {
+      await response.body?.cancel();
+      throw fail();
+    }
     cookie = sessionCookie(response.headers) || cookie;
     return response;
   }
   try {
     const landing = await request(formUrl);
     const form = await readLimited(landing, 'text/html', 64 * 1024);
+    stage = 'sesion';
     if (!cookie) throw fail();
+    stage = 'campos';
     const fields = {tipoTransporte: 'ca', dominio: patente, empresaNro: '', paut: '', 'Enviar consulta': '', _token: formToken(form)};
     const body = new URLSearchParams(Object.entries(fields).map(([key, val]) => ['vehiculos_habilitados[' + key + ']', val]));
+    stage = 'consulta';
     const listing = await request(formUrl, {method: 'POST', body, headers: {Referer: formUrl}});
     const html = await readLimited(listing, 'text/html', 64 * 1024);
+    stage = 'tabla';
     const grid = locateGrid(html, patente, fields);
+    stage = 'filas';
     const rows = await request(grid, {headers: {Referer: formUrl, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json'}});
-    return vehicleFromGrid(JSON.parse(await readLimited(rows, 'application/json', 32 * 1024)), patente);
+    const data = JSON.parse(await readLimited(rows, 'application/json', 32 * 1024));
+    stage = 'identificacion';
+    return vehicleFromGrid(data, patente);
   } catch (error) {
-    // No propagar textos remotos, cookies de sesión ni URLs con el token de formulario.
+    // Registrar sólo etapas y códigos. Las URLs de grilla contienen el token del formulario.
+    if (fetchImpl === fetch) console.warn('CNRT cargas', stage, http);
     if (error?.status && ['respuesta_no_verificada', 'servicio_no_disponible'].includes(error.code)) throw error;
     if (error instanceof SyntaxError || error instanceof TypeError && error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') throw fail();
     throw fail('servicio_no_disponible', 503);
