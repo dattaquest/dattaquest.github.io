@@ -1,0 +1,40 @@
+name: Diagnóstico puntual de fuentes vehiculares
+on:
+  push:
+    branches: [investigacion-fuentes-vehiculares]
+permissions:
+  contents: read
+jobs:
+  inspeccionar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspeccionar solamente el formulario público
+        run: |
+          python - <<'PY'
+          import urllib.request, re
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin
+          class Forms(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='form':
+                      print('FORM', {k:a[k] for k in ('action','method','id','name') if k in a})
+                  if tag in ('input','button','select'):
+                      print(tag.upper(), {k:a[k] for k in ('type','name','id','onclick') if k in a})
+                  if tag=='script' and a.get('src'):
+                      print('SCRIPT', a['src'])
+          url='https://www.ater.gob.ar/ater2/Valuacion/ValuacionVehicular.asp'
+          try:
+              with urllib.request.urlopen(url, timeout=20) as r:
+                  html=r.read(1000000).decode('windows-1252','replace')
+                  print('STATUS', r.status, 'URL',r.url)
+                  print('CAPTCHA_MARKERS', bool(re.search(r'recaptcha|hcaptcha|altcha|turnstile|captcha',html,re.I)))
+                  Forms().feed(html)
+                  for line in html.splitlines():
+                      if re.search(r'function\s+\w+|\.submit\s*\(|\.action\s*=',line):
+                          print('PUBLIC_FORM_JS',line.strip()[:300])
+          except Exception as e:
+              print(type(e).__name__, str(e)[:200])
+              raise
+          PY
