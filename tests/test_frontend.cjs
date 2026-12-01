@@ -554,5 +554,43 @@ async function test(name, callback) { await callback(); passed++; console.log('O
     assert.equal(h.context.turnstile, undefined);
   });
 
+  await test('patentes: consulta en la base abierta y sin datos inventados', async () => {
+    const data = JSON.parse(fs.readFileSync(path.join(root,'otros-servicios/informacion-patentes/data/transporte-escolar.json'),'utf8'));
+    const plate=Object.keys(data.registros)[0];
+    assert.ok(plate);
+    assert.ok(Object.values(data.registros).every(v=>Object.keys(v).every(k=>['marca','modelo','anio','fuente'].includes(k))));
+    const h=harness('informacion-patentes',{fetch:async url=>{assert.match(url,/transporte-escolar\.json/);return json(data);}});
+    await h.submit(plate.toLowerCase());
+    assert.equal(h.elements.dqResult.children[0].textContent,'Datos básicos del vehículo');
+    assert.deepEqual(fields(h.elements.dqResult),[
+      ['Patente: ',plate],['Marca / descripción según fuente: ',data.registros[plate].marca],
+      ['Modelo: ',data.registros[plate].modelo||'No separado en la fuente'],['Versión: ','No informado'],
+      ['Año: ',data.registros[plate].anio],['Fuente: ','Buenos Aires Data — Transporte de escolares (cobertura parcial)']
+    ]);
+    const absent=['ZZ000ZZ','ZZ999ZZ','ZZZ000'].find(p=>!Object.hasOwn(data.registros,p));
+    assert.ok(absent);
+    await h.submit(absent);
+    assert.match(h.elements.dqResult.textContent,/Sin datos en las fuentes disponibles/);
+    await h.submit('A123BCD');
+    assert.match(h.elements.dqResult.textContent,/no incluye motocicletas/);
+    await h.submit('invalida!');
+    assert.match(h.elements.dqResult.textContent,/Patente no válida/);
+  });
+  await test('patentes: error de la base se distingue de falta de coincidencias', async () => {
+    const h=harness('informacion-patentes',{fetch:async()=>{throw Error('offline');}});
+    await h.submit('ABC123');
+    assert.match(h.elements.dqResult.textContent,/Base técnica temporalmente no disponible/);
+  });
+  await test('patentes: conector habilitado conserva prioridad y recurre a datos abiertos', async () => {
+    const fixture={schema:1,fuentes:[{id:0}],registros:{ABC123:{marca:'MARCA DE PRUEBA',modelo:'MODELO DE PRUEBA',anio:'2015',fuente:0}}};
+    let remote=true;
+    const h=harness('informacion-patentes',{fetch:async()=>json(fixture),DattaApi:{enabled:()=>true,request:async()=>{if(!remote)throw Object.assign(Error(),{code:'patente_sin_datos'});return {verificado:true,patente:'ABC123',marca:'MARCA API',modelo:'MODELO API',version:'VERSIÓN API',anio:2020};}}});
+    await h.submit('ABC123');
+    assert.match(h.elements.dqResult.textContent,/MARCA API/);
+    remote=false;
+    await h.submit('ABC123');
+    assert.match(h.elements.dqResult.textContent,/MARCA DE PRUEBA/);
+  });
+
   console.log('\n' + passed + ' pruebas de frontend aprobadas.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
