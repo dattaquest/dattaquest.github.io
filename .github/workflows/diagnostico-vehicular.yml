@@ -9,32 +9,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Inspeccionar solamente el formulario público
+      - name: Comprobar catálogo público DKAN de Rosario
         run: |
           python - <<'PY'
-          import urllib.request, re
-          from html.parser import HTMLParser
-          from urllib.parse import urljoin
-          class Forms(HTMLParser):
-              def handle_starttag(self, tag, attrs):
-                  a=dict(attrs)
-                  if tag=='form':
-                      print('FORM', {k:a[k] for k in ('action','method','id','name') if k in a})
-                  if tag in ('input','button','select'):
-                      print(tag.upper(), {k:a[k] for k in ('type','name','id','onclick') if k in a})
-                  if tag=='script' and a.get('src'):
-                      print('SCRIPT', a['src'])
-          url='https://www.ater.gob.ar/ater2/Valuacion/ValuacionVehicular.asp'
+          import urllib.request, json, csv, io
+          from urllib.parse import urlparse
+          root='https://datosabiertos.rosario.gob.ar'
+          def get(url):
+              with urllib.request.urlopen(url,timeout=15) as r:
+                  return r.read(10000000)
           try:
-              with urllib.request.urlopen(url, timeout=20) as r:
-                  html=r.read(1000000).decode('windows-1252','replace')
-                  print('STATUS', r.status, 'URL',r.url)
-                  print('CAPTCHA_MARKERS', bool(re.search(r'recaptcha|hcaptcha|altcha|turnstile|captcha',html,re.I)))
-                  Forms().feed(html)
-                  for line in html.splitlines():
-                      if re.search(r'function\s+\w+|\.submit\s*\(|\.action\s*=',line):
-                          print('PUBLIC_FORM_JS',line.strip()[:300])
+              raw=json.loads(get(root+'/api/1/metastore/schemas/dataset/items'))
+              print('CATALOGO',type(raw).__name__,len(raw),list(raw)[:5] if isinstance(raw,dict) else '')
+              if isinstance(raw,dict): raw=raw.get('results') or raw.get('data') or raw.get('dataset') or []
+              for item in raw:
+                  if isinstance(item,str): continue
+                  title=item.get('title','')
+                  if title.lower() not in ['taxis habilitados','remises habilitados','transportes escolares habilitados','transportes especiales habilitados','transportes especiales accesibles habilitados']: continue
+                  print('DATASET',json.dumps({k:item.get(k) for k in ('identifier','title','modified','license','accessLevel','distribution')},ensure_ascii=True)[:5000])
+                  for d in item.get('distribution',[]):
+                      u=d.get('downloadURL','')
+                      if urlparse(u).scheme!='https' or not urlparse(u).hostname.endswith('.rosario.gob.ar'): continue
+                      try:
+                          data=get(u)
+                          for enc in ['utf-8-sig','cp1252']:
+                              try: body=data.decode(enc);break
+                              except UnicodeDecodeError: pass
+                          dialect=csv.Sniffer().sniff(body[:5000],delimiters=',;\t|')
+                          rows=csv.reader(io.StringIO(body),dialect)
+                          print('HEADERS',next(rows)); print('ROWS',sum(1 for _ in rows))
+                      except Exception as e: print('CSV_ERROR',type(e).__name__,str(e)[:150])
           except Exception as e:
-              print(type(e).__name__, str(e)[:200])
-              raise
+              print('ERROR',type(e).__name__,str(e)[:200])
+          for dataset_id in ['bfb7a709-fc9e-492d-8f02-17b3d03be554','b3487254-8fc7-4af6-b4b5-615a3564dda9']:
+              try:
+                  item=json.loads(get(root+'/api/1/metastore/schemas/dataset/items/'+dataset_id))
+                  print('INDIVIDUAL',json.dumps({k:item.get(k) for k in ('identifier','title','modified','license','accessLevel','distribution')},ensure_ascii=True)[:4000])
+              except Exception as e: print('INDIVIDUAL_ERROR',type(e).__name__,str(e)[:120])
           PY
