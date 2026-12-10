@@ -1,0 +1,92 @@
+html[data-dq-informe-app] body > :not(.menu):not(.navbar):not([data-dq-app-menu]) {
+    zoom: 0.6 !important;
+}
+
+/* Centrar los bloques en la página, incluso cuando Bootstrap usaría dos columnas. */
+[data-dq-informe-app="patentes"] #features7-m .card-wrapper > .row {
+    flex-direction: column;
+}
+[data-dq-informe-app="patentes"] #features7-m .card-wrapper > .row > .col-12 {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+[data-dq-informe-app="patentes"] #features7-m .col-lg-6 > div {
+    width: 100%;
+    margin: 0 auto;
+    text-align: center;
+}
+[data-dq-informe-app="patentes"] #features7-m .col-lg-6 img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 0.5rem;
+}
+[data-dq-informe-app="patentes"] #features7-m .col-lg-6 img + br {
+    display: none;
+}
+[data-dq-informe-app="patentes"] #features7-m .col-lg-6 ul {
+    display: table;
+    max-width: 100%;
+    margin: 0 auto 1.5rem;
+    padding-left: 1.5rem;
+    text-align: left;
+}
+
+/* Una sola columna dentro del fondo dorado. Los controles conservan su foco y validación. */
+[data-dq-informe-app="celular"] #dorado1.form2 {
+    background-color: #bc914e;
+    background-position: center;
+    background-size: cover;
+}
+[data-dq-informe-app="celular"] #dorado1 .content-wrapper {
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+}
+[data-dq-informe-app="celular"] #textosolicitar,
+[data-dq-informe-app="celular"] #form {
+    position: static;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 44rem;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 0;
+}
+[data-dq-informe-app="celular"] #form form,
+[data-dq-informe-app="celular"] #form .form-row {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+[data-dq-informe-app="celular"] #form .form-row > div {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+[data-dq-informe-app="celular"] #form .form-control,
+[data-dq-informe-app="celular"] #form .jq-selectbox {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+[data-dq-informe-app="celular"] #form .form-check {
+    display: flex;
+    align-items: flex-start;
+    padding-left: 0;
+}
+[data-dq-informe-app="celular"] #form .form-check > input,
+[data-dq-informe-app="celular"] #form .form-check > .jq-radio {
+    position: static;
+    flex: 0 0 auto;
+    margin: 0.25em 0.6em 0 0;
+}
