@@ -248,11 +248,80 @@
             }
         }
 
+        .dq-android-index body > :not(.menu):not(.navbar):not([data-dq-app-menu]) {
+            zoom: 0.60 !important;
+        }
+
+        .dq-android-index #servicios-inicio,
+        .dq-android-index .dq-app-table-scroll {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .dq-android-index .dq-app-table-scroll {
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+        }
+
+        .dq-android-index .dq-app-table-scroll > table {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 60rem;
+        }
+
+        .dq-android-index .dq-app-table-scroll th:first-child {
+            width: 13rem;
+        }
+
+        .dq-android-index .dq-app-table-scroll th:nth-child(2) {
+            width: 46%;
+        }
+
+        .dq-android-index .dq-app-table-scroll th,
+        .dq-android-index .dq-app-table-scroll td,
+        .dq-android-index .dq-app-table-scroll a {
+            word-break: normal;
+            overflow-wrap: normal;
+            white-space: normal;
+        }
+
+        .dq-android-index #features7-m .cost {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .dq-android-index #features7-m .cost > span {
+            white-space: nowrap;
+        }
+
+        .dq-android-index #features7-m .cost > img {
+            position: static !important;
+            max-width: 100%;
+        }
+
     </style>
 
 
 
 <link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=3">
+<script>
+    // La APK instala su estilo al empezar la carga o al terminar de abrir la página.
+    (function () {
+        function activarVistaDeLaApp() {
+            if (!document.getElementById('dq-android-layout')) return false;
+            document.documentElement.classList.add('dq-android-index');
+            return true;
+        }
+        if (activarVistaDeLaApp()) return;
+        var observador = new MutationObserver(function () {
+            if (activarVistaDeLaApp()) observador.disconnect();
+        });
+        observador.observe(document.head, {childList: true});
+    })();
+</script>
 </head>
 
 <body>
@@ -615,7 +684,7 @@
                 S.A., etc. <strong> NO </strong> es válido para números móviles/celulares. </td>
         </tr>
         <tr>
-            <td> <a class="linkes"  onmousedown="sonido.play()" href="./patentes.html"> Identificacion de Patentes </a></td>
+            <td> <a class="linkes"  onmousedown="sonido.play()" href="./patentes.html"> Identificación de Patentes </a></td>
             <td>Nombre completo o Razón Social, Apellido, DNI / CUIL / CUIT, Informe del automotor, Empresa Automotriz, Fecha de
                 nacimiento, Domicilio (Direcciones vinculadas), Situación BCRA (Evolución de Situación y Cheques), Actividades Comerciales (Inscripción y Condición ARCA), etc.   </td>
             <td>Renault, Ford, Peugeot, Fiat, Volkswagen, Hyundai, Toyota, etc. </td>
@@ -636,7 +705,7 @@
 
     <section id="servicio 1">
 
-        <section class="features6 cid-sBFdoMan1G" id="features7-m">0
+        <section class="features6 cid-sBFdoMan1G" id="features7-m">
 
 
             <div class="container">
