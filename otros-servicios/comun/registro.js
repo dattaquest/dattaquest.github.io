@@ -99,8 +99,9 @@
   window.DattaRegistro = {headers, event, begin};
   document.addEventListener('submit', e => {
     const form = e.target;
-    if (form.dataset.dqServicio) paid(form,form.dataset.dqAccion);
+    if (form.dataset.dqServicio && form.dataset.dqAccion !== 'pedido') paid(form,form.dataset.dqAccion);
   }, true);
+  document.addEventListener('dq:pedido', e => paid(e.target,'pedido'));
   const paidFields = {celulares:['area','numero','select','compania','email'], guia:['PHONE_prefix','PHONE_number'],patentes:['PHONE_number']};
   function paid(form,action) {
     const service=form.dataset.dqServicio;

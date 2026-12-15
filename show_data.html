@@ -70,14 +70,14 @@
     </style>
 
 
-<link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=3">
+<link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=4">
 </head>
 
 
 
 
 
-<body>Invalid address: 
+<body>Invalid address:
     <script>
         var sonido = new Audio();
         sonido.src = "click.mp3";
@@ -139,6 +139,8 @@
                                     <div id="collapseOne" class="collapse hide" aria-labelledby="headingOne"
                                         data-parent="#accordion">
                                         <div id="tuhijo" class="card-body">
+                                            <a class="nav-link link text-primary display-4" href="./personas.html" onmousedown="sonido.play()">Informes de personas</a>
+                                            <hr color="#755E00">
                                             <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
                                                 href="./Identificar Titular de Celular _ Claro Personal Movistar.html">Titularidad
                                                 de celular</a>
@@ -149,8 +151,7 @@
                                             <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
                                                 href="./patentes.html" id="patentes"> Nro. de patentes</a>
                                             <hr color="#755E00">
-                                            <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                                href="#">Dominio propiedad inmueble (próximamente) </a>
+                                            <a class="nav-link link text-primary display-4" aria-disabled="true">Dominio propiedad inmueble<br>(próximamente)</a>
                                         </div>
                                     </div>
                                 </div>
@@ -158,11 +159,11 @@
                             </div>
 
 
-                        
+
 </li>
 
 
-                        
+
 <li class="nav-item dq-otros-nav">
   <div class="dq-nav-box card">
     <div class="dq-nav-heading card-header" id="dqHeadingOtros">
@@ -221,58 +222,14 @@
 
     <!--
 <section id="nuevo">
-  
+
   <p align=center>&nbsp;</p>
   <h1 align=center><font size="+1">The following information has been sent as your
     feedback:</font></h1>
-  
+
   -->
 
-    <script language="javascript">
 
-
-
-
-        var datos = [];
-        console.log(datos)
-        console.log("putoelquelea")
-
-        /*variable que extrae los datos del form del index */
-        var args = location.search.substr(1).split('&');
-
-        for (var i = 0; i < args.length; ++i) {
-            /*variable parts = Trae los datos del form y si es distinto de null lo vuelca en el documento*/
-            var parts = args[i].split('=');
-
-
-            if (parts != null) {
-                var field = parts[0];
-                var value = parts[1];
-                datos.push(value)
-
-                console.log(value)
-
-
-
-                if (value == null) {
-
-                    /*si el valor es nulo nos tira un null*/
-
-                    value = "null"
-                }
-                /*caso contrario nos devuelve el valor en la variable "value"*/
-                else {
-                    value = unescape(value.replace(/\+/g, ' '));
-                }
-
-                // document.writeln('<p>' + field + ':' + value + '</p>');
-                // document.writeln('<p>' + value + '</p>');
-
-
-            }
-        }
-
-    </script>
 
 
 
@@ -304,25 +261,14 @@
                                 <p><b>TU EMAIL DONDE RECIBIRAS EL INFORME:</b></p>
                                 <p style="color:#03C7DE" ;="" id="mail"></p>
 
-                                <p><b>NUMERO DE PEDIDO:</b></p>
-                                <p>CD69AR</p>
-                                <p><b>
-                                        Si los datos están correctos hacé clic en SOLICITAR INFORME. Te enviaremos una
-                                        copia de tu solicitud a
-
-                                        <a onmousedown="sonido.play()" id="mail2"><a>
-
-                                                . NO OLVIDES REVISAR LA CARPETA SPAM O CORREO NO DESEADO, por las dudas
-                                                nuestro correo te llegue allí. Al solicitar el informe, podrás abonar tu
-                                                pedido ahora mismo con PAGOFACIl, RAPIPAGO, TARJETA DE CREDITO O DEBITO,
-                                                MERCADOPAGO, ETC.
-                                    </b></p>
-                                <form data-dq-servicio="celulares" data-dq-accion="pedido" method="GET" action="./RealizarPago.html"> <!-- Esto antes era post -->
+                                <p>Revisá tus datos. Al pulsar <strong>Solicitar informe</strong> se generará tu ticket y podrás ver las instrucciones de pago.</p>
+                                <p><a href="./index.html#features7-m">Corregir los datos</a></p>
+                                <form data-dq-servicio="celulares" data-dq-accion="pedido" action="./comprobante.html" method="post">
                                     <input type="hidden" name="area" value="">
                                     <input type="hidden" name="numero" value="">
                                     <input type="hidden" name="email" value="">
                                     <input type="hidden" name="compania" value="">
-                                    <input type="hidden" name="ticket" value="CD69AR">
+
                                     <p text-align="center" style="margin-top: 20px; margin-bottom: 20px"><input
                                             type="submit" value="Solicitar Informe" name="B1" class="boton"
                                             onmousedown="sonido.play()"></p>
@@ -424,48 +370,12 @@
     <script src="./Showdata_files/bootstrap.bundle.min.js.descarga"></script>
     <script src="./Showdata_files/starrantings.js.descarga"></script>
 
-    <script>
-
-        var Numero = '<strong>' + datos[0] + '-' + datos[1] + '</strong>';
-        numero.innerHTML = Numero;
-
-        var Compañia = datos[2]
-        compañia.innerHTML = Compañia;
-
-        var Mail = datos[3]
-        mail.innerHTML = Mail;
-
-        var Mail2 = datos[3]
-        mail2.innerHTML = Mail2;
 
 
 
-
-        console.log(datos[3])
-        var Mailcito = datos[3]
-
-
-
-        let uri = datos[3];
-        let decoded = decodeURIComponent(uri);
-
-        document.getElementById("mail").innerHTML = decoded;
-        document.getElementById("mail2").innerHTML = decoded;
-
-
-        let uri2 = datos[2];
-        let decoded2 = decodeURIComponent(uri2);
-
-        document.getElementById("compañia").innerHTML = decoded2;
-
-        console.log
-
-
-    </script>
-
-
+<script defer src="./otros-servicios/comun/solicitudes.js?v=1"></script>
 <script defer src="./otros-servicios/comun/nav.js?v=2"></script>
-<script src="./otros-servicios/comun/registro.js?v=visitas-1" data-dq-pagina="/show_data.html"></script>
+<script src="./otros-servicios/comun/registro.js?v=pedidos-1" data-dq-pagina="/show_data.html"></script>
 </body>
 
 </html>

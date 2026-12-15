@@ -218,7 +218,7 @@
         }
     </style>
 
-<link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=3">
+<link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=4">
 </head>
 
 <body>
@@ -270,6 +270,8 @@
                                     <div id="collapseOne" class="collapse hide" aria-labelledby="headingOne"
                                         data-parent="#accordion">
                                         <div id="tuhijo" class="card-body">
+                                            <a class="nav-link link text-primary display-4" href="./personas.html" onmousedown="sonido.play()">Informes de personas</a>
+                                            <hr color="#755E00">
                                             <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
                                                 href="./Identificar Titular de Celular _ Claro Personal Movistar.html"
                                                 onmousedown="sonido.play()">Titularidad de celular</a>
@@ -282,9 +284,7 @@
                                                 href="./patentes.html" id="patentes" onmousedown="sonido.play()"> Nro.
                                                 de patentes</a>
                                             <hr color="#755E00">
-                                            <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                                href="#" onmousedown="sonido.play()">Dominio propiedad inmueble
-                                                (próximamente) </a>
+                                            <a class="nav-link link text-primary display-4" aria-disabled="true">Dominio propiedad inmueble<br>(próximamente)</a>
                                         </div>
                                     </div>
                                 </div>
@@ -378,7 +378,7 @@
                 <div class="formSectionInner round8">
 
                     <div class="formContainer round6">
-                        <form data-dq-servicio="guia" data-dq-accion="pedido" method="get" action="./RealizarPago2.html" <input type="hidden" name="entity_type"
+                        <form data-dq-servicio="guia" data-dq-accion="pedido" action="./comprobante.html" method="post"> <input type="hidden" name="entity_type"
                             value="PHONE">
                             <input type="hidden" name="country" value="argentina">
                             <input type="hidden" name="source" value="dateas-v2">
@@ -399,7 +399,7 @@
                                 <div class="formCell" style="width:200px;">
                                     <label for="PHONE_number"> <strong> Número de Tel. (Fijo) </strong> </label>
                                     <div class="hintField">
-                                        <input type="text" id="PHONE_number" name="PHONE_number"
+                                        <input type="text" id="PHONE_number" name="PHONE_number" required
                                             class="textinput required" size="14" value=""
                                             placeholder="Ingrese el Número">
                                         <br> <br>
@@ -530,8 +530,9 @@
         </div>
     </section>
 
+<script defer src="./otros-servicios/comun/solicitudes.js?v=1"></script>
 <script defer src="./otros-servicios/comun/nav.js?v=2"></script>
-<script src="./otros-servicios/comun/registro.js?v=visitas-1" data-dq-pagina="/Guia-telefonica.html"></script>
+<script src="./otros-servicios/comun/registro.js?v=pedidos-1" data-dq-pagina="/Guia-telefonica.html"></script>
 </body>
 
 <script>

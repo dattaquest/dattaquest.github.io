@@ -4,27 +4,35 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = file => fs.readFileSync(new URL('../'+file,'file://'+__filename),'utf8');
 test('los pedidos y las consultas locales envían los campos permitidos al colector', () => {
-  let submit;
+  let submit, confirmed;
   const calls=[];
-  const w={document:{addEventListener:(type,cb)=>{if(type==='submit')submit=cb;}},
+  const w={document:{addEventListener:(type,cb)=>{if(type==='submit')submit=cb; if(type==='dq:pedido')confirmed=cb;}},
     navigator:{},screen:{width:412,height:915},URL,fetch:(url,params)=>{calls.push({url,params});return Promise.resolve();}};
   w.window=w;
   vm.runInNewContext(read('otros-servicios/comun/registro.js'), w);
   const pages = [
     ['index.html','celulares','preparacion'],['show_data.html','celulares','pedido'],
     ['Identificar Titular de Celular _ Claro Personal Movistar.html','celulares','pedido'],
-    ['Guia-telefonica.html','guia','pedido'],['patentes.html','patentes','pedido']
+    ['Guia-telefonica.html','guia','pedido'],['patentes.html','patentes','pedido'],['personas.html','personas','pedido']
   ];
   for (const [page,service,action] of pages) {
     const html=read(page);
     assert.ok(html.includes('comun/registro.js'));
     assert.ok(html.includes('data-dq-servicio="'+service+'" data-dq-accion="'+action+'"'));
-    submit({target:{dataset:{dqServicio:service,dqAccion:action},elements:{namedItem:name=>name==='ticket'?{value:'secreto'}:({value:'54 Puto*'})}}});
+    const event = {target:{dataset:{dqServicio:service,dqAccion:action},elements:{namedItem:name=>name==='ticket'?{value:'secreto'}:({value:'54 Puto*'})}}};
+    const before = calls.length;
+    submit(event);
+    if (action==='pedido') {
+      assert.equal(calls.length, before);
+      confirmed(event);
+    }
+    assert.equal(calls.length,before+1);
     const {url,params}=calls.at(-1);
     assert.ok(url.endsWith('/api/eventos'));assert.equal(params.keepalive,true);assert.equal(params.referrerPolicy,'no-referrer');
     const payload=JSON.parse(params.body);
     assert.equal(payload.service,service);assert.equal(payload.action,action);
-    assert.equal(payload.detail.campos[service==='celulares'?'numero':'PHONE_number'],'54 Puto*');
+    if (service==='personas') assert.deepEqual(payload.detail.campos,{});
+    else assert.equal(payload.detail.campos[service==='celulares'?'numero':'PHONE_number'],'54 Puto*');
     assert.ok(!params.body.includes('secreto'));
   }
   for (const service of ['imei','prestadores','prefijos','cuil','radicacion','dolar']) {

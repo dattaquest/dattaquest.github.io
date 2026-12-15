@@ -1,0 +1,63 @@
+#tumama{background:#000;color:#f5c85f;border:0;font:17px Arial,sans-serif}
+#tupapa{position:relative}
+.dq-personas,.dq-checkout{font:16px/1.5 Arial,sans-serif;color:#242424;box-sizing:border-box;padding:48px 20px 46px}
+.dq-personas{max-width:1060px;margin:auto}
+.dq-personas header{text-align:center;margin-bottom:36px}
+.dq-personas header p{color:#8a6024;margin-bottom:6px;font-weight:bold;font-size:13px;letter-spacing:.13em}
+.dq-personas h1{font-size:clamp(30px,4vw,44px);font-weight:bold;letter-spacing:-.035em;margin:0 0 8px}
+.dq-personas header span,.dq-incluye span,.dq-incluye small{color:#545454}
+.dq-columnas,.dq-resumen{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(28px,6vw,82px);align-items:start}
+.dq-personas h2,.dq-checkout h2{font-size:24px;font-weight:bold;margin:0}
+.dq-incluye span,.dq-panel p,.dq-banco p,.dq-resumen p{line-height:1.45}
+.dq-incluye ul{list-style:none;padding:0;margin:14px 0}
+.dq-incluye li{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #e5e1d8}
+.dq-incluye svg{width:40px;flex:none;padding:8px;border-radius:8px;background:#fbf4e5;fill:none;stroke:#886128;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.dq-incluye span{display:block;font-size:15px}
+.dq-panel{background:#fdfbf6;border:1px solid #dcc69f;border-radius:9px;overflow:hidden;box-shadow:0 8px 22px #4c370b0f}
+.dq-panel h2{text-align:center;padding:20px 12px;color:#fff;background:#171717;border-bottom:4px solid #c79b49}
+.dq-panel form{padding:24px 28px}
+.dq-panel legend{font-size:18px;font-weight:bold;color:#825920;margin-bottom:10px}
+.dq-panel label{font-size:15px;font-weight:600;margin-bottom:4px}
+.dq-panel input{display:block;width:100%;min-width:0;background:#fff;color:#222;border:1px solid #bdb6aa;border-radius:4px;margin-bottom:14px;padding:11px 12px;font:16px Arial,sans-serif}
+.dq-panel input:focus{outline:2px solid #8b632c;outline-offset:1px}
+.dq-panel fieldset+fieldset{margin-top:6px}
+.dq-panel button,#dq-imprimir{border:1px solid #c69533;border-radius:4px;padding:12px 16px;font-weight:bold;color:#191408;background:#edbe55;cursor:pointer}
+.dq-panel button{width:100%}
+.dq-panel button:hover,#dq-imprimir:hover{background:#f4cd7a}
+.dq-panel button:disabled{cursor:wait;opacity:.65}
+.dq-panel p{font-size:15px}
+.dq-panel small{display:block;margin-top:14px;font-size:13px;color:#565349}
+.dq-panel a,.dq-checkout a{color:#06688b!important;text-decoration:underline}
+.dq-checkout{padding:28px 10px 45px;overflow-wrap:anywhere}
+.dq-checkout [hidden]{display:none!important}
+.dq-checkout h1,.dq-checkout .dq-paso{background:#2071a5;color:white;padding:13px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:clamp(19px,2vw,28px)/1.25 Georgia,serif;margin:0}
+.dq-checkout .dq-papel{background:linear-gradient(#ffffff75,#ffffff75),url('../../Comprobante2.png') repeat;background-size:auto 215px;margin:8px 0}
+.dq-resumen{max-width:1160px;margin:auto;padding:30px 18px;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:38px}
+.dq-resumen h2{font-size:19px}
+.dq-resumen dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;background:#ffffffd9;padding:18px;border-left:4px solid #2071a5}
+.dq-resumen dd{margin:0}
+.dq-resumen dd:first-of-type{color:#155578;letter-spacing:.05em;font-weight:bold}
+.dq-resumen ul{padding-left:18px;margin:10px 0}
+.dq-resumen small{font-size:14px}
+.dq-banco,#dq-vacio{max-width:760px;margin:32px auto;padding:0 12px}
+.dq-banco h2,#dq-vacio h1{margin-bottom:16px}
+.dq-banco span{font-weight:bold;font-variant-numeric:tabular-nums;user-select:all}
+.dq-importante{color:#b22f29}
+.dq-banco summary{cursor:pointer;color:#06688b}
+@media(max-width:760px){
+  .dq-columnas,.dq-resumen{grid-template-columns:minmax(0,1fr);gap:26px}
+  .dq-personas{padding:34px 16px 32px}
+  .dq-personas header{margin-bottom:22px}
+  .dq-panel{grid-row:1}
+  .dq-panel form{padding:20px}
+  .dq-resumen{padding:16px 6px}
+  .dq-resumen dl{padding:10px;gap:8px}
+  .dq-checkout h1,.dq-checkout .dq-paso{padding:12px}
+  .dq-checkout h1 span{font-size:16px}
+}
+@media print{
+  .menu,.footer3,#dq-imprimir,.dq-banco details{display:none!important}
+  .dq-checkout{padding:0;font-size:11pt}
+  .dq-checkout h1,.dq-checkout .dq-paso{color:#111;border-bottom:1px solid}
+  .dq-resumen{padding:8px;gap:12px}
+}

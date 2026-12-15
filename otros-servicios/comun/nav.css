@@ -90,3 +90,13 @@
  .navbar .dq-servicios-nav,.navbar #accordion{width:100%;}
  .navbar #tumama{width:100%;text-align:center;}
 }
+
+.navbar #tuhijo a.nav-link[aria-disabled="true"] {
+  pointer-events: none;
+  font-weight: inherit;
+}
+form[data-dq-servicio] .dq-aviso:not(:empty) {
+  flex: 0 0 100%; width: 100%; margin: 12px auto; padding: 10px;
+  font: 600 15px/1.45 Arial,sans-serif; color: #64240a; background: #fff6df;
+  border: 1px solid #cc9d45; text-align: center; overflow-wrap: anywhere;
+}
