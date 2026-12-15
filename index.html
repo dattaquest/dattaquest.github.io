@@ -64,7 +64,7 @@
             box-sizing: border-box;
             width: 100%;
             margin: 0;
-            padding: clamp(32px, 4vw, 64px) 5%;
+            padding: clamp(32px, 4vw, 64px) 0;
             background: #e3bd7d url(./colororo3.png) center / cover no-repeat;
             color: #1b160e;
             font-family: Arial, Helvetica, sans-serif;
@@ -79,9 +79,9 @@
         }
 
         #dorado5 p {
-            max-width: 1100px;
-            text-wrap: balance;
-            margin: 0 auto;
+            text-align: center;
+            text-wrap: pretty;
+            margin: 0;
             font-size: clamp(18px, 1.65vw, 23px);
             line-height: 1.5;
         }
@@ -369,7 +369,7 @@
 
 
 
-<link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=4">
+<link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=5">
 <script>
     // La APK instala su estilo al empezar la carga o al terminar de abrir la página.
     (function () {
@@ -805,10 +805,12 @@
         </section>
 
         <section id="dorado5" aria-labelledby="aviso-importante">
-            <h2 id="aviso-importante">IMPORTANTE</h2>
-            <p>Este servicio no brinda información sobre menores de 18 años ni de personas de exposición pública y política.
-                El informe que solicita es para obtener información que le ayude a resolver una situación que afecta su vida
-                privada (llamadas molestas, amenazas, acoso telefónico, búsqueda de personas, grooming, etc.)</p>
+            <div class="container">
+                <h2 id="aviso-importante">IMPORTANTE</h2>
+                <p>Este servicio no brinda información sobre menores de 18 años ni de personas de exposición pública y política.
+                    El informe que solicita es para obtener información que le ayude a resolver una situación que afecta su vida
+                    privada (llamadas molestas, amenazas, acoso telefónico, búsqueda de personas, grooming, etc.)</p>
+            </div>
         </section>
     </section>
 

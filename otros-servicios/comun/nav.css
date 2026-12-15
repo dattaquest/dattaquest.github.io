@@ -84,6 +84,18 @@
 @media (min-width:992px) and (max-width:1199px){.navbar #navbarSupportedContent>.navbar-nav{gap:6px!important;} .navbar .dq-nav-trigger,.navbar #tumama{font-size:14px!important;} .navbar #navbarSupportedContent>.navbar-nav>li>a.nav-link{font-size:14px!important;}}
 @media(max-width:991px){
  .navbar #navbarSupportedContent>.navbar-nav{align-items:stretch!important;}
+ .navbar button.navbar-toggler,
+ .navbar button.navbar-toggler:is(:focus, :active, :hover, [aria-expanded="true"]) {
+   background: transparent !important;
+   border-color: transparent !important;
+   box-shadow: none !important;
+   outline: none !important;
+   -webkit-tap-highlight-color: transparent;
+ }
+ .navbar button.navbar-toggler:focus-visible {
+   outline: 2px solid #22a5e5 !important;
+   outline-offset: 4px;
+ }
  .navbar #navbarSupportedContent>.navbar-nav>li{list-style:none;}
  .navbar #navbarSupportedContent.show:has(#collapseOne.show, #collapseOne.collapsing) {overflow:visible;}
  .navbar .dq-nav-box{display:block;}
