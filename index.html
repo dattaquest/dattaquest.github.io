@@ -25,9 +25,6 @@
     <link rel="stylesheet" href="./index_files/bootstrap-grid.min.css">
     <link rel="stylesheet" href="./index_files/bootstrap-reboot.min.css">
     <link rel="stylesheet" href="./index_files/style.css">
-    <link rel="stylesheet" href="./index_files/jquery.formstyler.css">
-    <link rel="stylesheet" href="./index_files/jquery.formstyler.theme.css">
-    <link rel="stylesheet" href="./index_files/jquery.datetimepicker.min.css">
     <link rel="stylesheet" href="./index_files/styles.css">
     <link rel="stylesheet" href="./index_files/style(1).css">
     <link rel="stylesheet" href="./index_files/css" as="style" onload="this.onload=null; this.rel='stylesheet'">
@@ -64,8 +61,29 @@
         }
 
         #dorado5 {
-            background-image: url(./colororo3.png);
-            background-size: cover
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0;
+            padding: clamp(32px, 4vw, 64px) 5%;
+            background: #e3bd7d url(./colororo3.png) center / cover no-repeat;
+            color: #1b160e;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        #dorado5 h2 {
+            text-align: center;
+            margin: 0 0 0.6em;
+            font-size: clamp(23px, 2vw, 30px);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        #dorado5 p {
+            max-width: 1100px;
+            text-wrap: balance;
+            margin: 0 auto;
+            font-size: clamp(18px, 1.65vw, 23px);
+            line-height: 1.5;
         }
 
         #texto1 {
@@ -273,6 +291,23 @@
         @media (max-width: 991.98px) {
             .nav-item {
                 padding-top: 10px;
+            }
+        }
+
+        html:not(.dq-android-index) #header2-1 {
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+        }
+
+        @media (max-width: 991.98px) {
+            #features7-m .cost {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+
+            #features7-m .cost > img {
+                position: static !important;
             }
         }
 
@@ -769,152 +804,13 @@
             </div>
         </section>
 
-        <section class="mbr-section form2 agencym4_form2 cid-sBrSN7LISM" id="dorado5">
-
-            <div class="container">
-                <div class="media-container-row">
-                    <div class="col-md-6 col-lg-6 block-content">
-                        <div class="form-block">
-                            <div class="bg"></div>
-                            <div class="form-wrap">
-                                <!--Formbuilder Form-->
-                                <form data-dq-servicio="celulares" data-dq-accion="preparacion" action="./comprobante.html" method="post"
-                                    data-rcpha_sitekey="6LfiEM8UAAAAAEdvH6USbvxlEZ-_ogWmyrElUmcc"
-                                    data-rcpha_secretkey="6LfiEM8UAAAAACqWsKo7xiMkqhVm6Xri4-tG0-z1"
-                                    class="mbr-form form-with-styler" data-rcpha="true" data-rcpha_label="true">
-                                    <div class="form-row">
-
-                                        <div hidden="hidden" data-form-alert-danger=""
-                                            class="alert alert-danger col-12">
-                                        </div>
-                                    </div>
-                                    <div class="dragArea form-row">
-                                        <div class="col-md-12">
-                                            <h4 class="mbr-fonts-style mb-4 mbr-fonts-style display-5">Solicitar Titular
-                                                de
-                                                Celular</h4>
-                                        </div>
-                                        <div class="col-lg-6 col-md-12 col-sm-12 form-group" data-for="area">
-                                            <label for="area-form2-k"
-                                                class="form-control-label mbr-fonts-style display-7">Código de
-                                                área</label>
-                                            <input type="text" name="area" placeholder="Ejemplo 011"
-                                                data-form-field="area" required="required"
-                                                class="form-control display-7" value="" maxlength="5" id="area-form2-k">
-                                        </div>
-                                        <div data-for="numero" class="col-lg-6 col-md-12 col-sm-12 form-group">
-                                            <label for="numero-form2-k"
-                                                class="form-control-label mbr-fonts-style display-7">Número a
-                                                identificar</label>
-                                            <input type="text" name="numero" placeholder="Ingrese el número sin 15"
-                                                data-form-field="numero" class="form-control display-7"
-                                                required="required" value="" maxlength="10" id="numero-form2-k">
-                                        </div>
-                                        <div data-for="select" class="col-lg-12 col-md-12 col-sm-12 form-group">
-                                            <label for="select-form2-k"
-                                                class="form-control-label mbr-fonts-style display-7">Compañía de
-                                                teléfono</label>
-                                            <div id="select-form2-k-styler">
-                                                <!-- class="jq-selectbox jqselect form-control display-7"  -->
-                                                <select name="select" data-form-field="select" required="required"
-                                                    class="form-control display-7" id="select-form2-k">
-                                                    <option value="Identificar Proveedor Móvil">Identificar Proveedor
-                                                        Móvil
-                                                    </option>
-                                                    <option value="antel">ántel</option>
-                                                    <option value="Claro">Claro</option>
-                                                    <option value="Movistar">Movistar</option>
-                                                    <option value="Nextel">Nextel</option>
-                                                    <option value="Personal">Personal</option>
-                                                    <option value="Quam">Quam</option>
-                                                    <option value="Tuenti">Tuenti</option>
-
-                                                </select>
-
-                                                <!-- 
-                            <div class="jq-selectbox__select">
-                                <div class="jq-selectbox__select-text">Identificar Proveedor Móvil</div>
-                                <div class="jq-selectbox__trigger">
-                                    <div class="jq-selectbox__trigger-arrow"></div>
-                                </div>
-                            </div>
-                            <div class="jq-selectbox__dropdown" style="display: none;"><ul><li class="selected sel" style="">Identificar Proveedor Móvil</li><li style="">Claro</li><li style="">Personal</li><li style="">Movistar</li><li style="">Tuenti</li></ul></div>
-                            -->
-                                            </div>
-                                        </div>
-
-
-                                        <div data-for="email" class="col-lg-12 col-md-12 col-sm-12 form-group">
-                                            <label for="email-form2-k"
-                                                class="form-control-label mbr-fonts-style display-7">¿Cuál es tu email?
-                                            </label>
-                                            <input type="email" name="email" placeholder="Ingresa tu email"
-                                                data-form-field="email" class="form-control display-7"
-                                                required="required" value="" maxlength="40" id="email-form2-k">
-                                        </div>
-                                        <div data-for="aceptacion" class="col-lg-12 col-md-12 col-sm-12 form-group">
-                                            <div class="form-control-label">
-                                            </div>
-                                            <div class="form-check">
-                                                <input type="radio" name="aceptacion" data-form-field="aceptacion"
-                                                    class="form-check-input display-7"
-                                                    value="He leído y acepto los Términos de uso del servicio."
-                                                    unchecked="" id="aceptacion-form2-k">
-                                                <label class="form-check-label display-7">He leído y acepto los términos
-                                                    de
-                                                    uso del servicio.</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-12 input-group-btn mt-2">
-                                            <button onmousedown="sonido.play()" type="submit"
-                                                class="btn btn-primary btn-form btn-bgr display-4">COMPRAR
-                                                INFORME</button>
-                                        </div>
-                                    </div>
-                                <p><small>Registramos el uso de este servicio para estadísticas y seguridad. <a href="./Acerca.html#registro-consultas">Datos del registro</a></small></p>
-</form><!--Formbuilder Form-->
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-6">
-                        <div class="text-block">
-                            <h2 class="mb-4 mbr-fonts-style mbr-section-title display-2">Solicitar&nbsp;<strong>titular
-                                    de
-                                    celular</strong></h2>
-                            <h3 class="mbr-section-subtitle mbr-fonts-style mb-4 display-5">¿Listo para localizar el
-                                titular
-                                de un número de celular?</h3>
-                            <p class="form-text mbr-fonts-style display-7"><strong>1. Completá el formulario</strong> y
-                                presioná <strong>COMPRAR INFORME</strong>.</p>
-                            <p class="form-text mbr-fonts-style display-7"> <strong> 2. Enviá el <u>COMPROBANTE</u>
-                                </strong> de <strong><u>solicitud</u></strong> y <strong><u>pago</u></strong> vía mail.
-                            </p>
-                            <p class="form-text mbr-fonts-style display-7"> <strong>3. En 24hs. HÁBILES recibirás en tu
-                                    correo el informe solicitado. </strong> (Máximo <strong>48hs.</strong> hábiles) </p>
-                            <a onmousedown="sonido.play()" href="./Contacto.html" class="mbr-section-btn mb-4">
-                                <p class="form-text mbr-fonts-style display-7"> Ante cualquier consulta dirigirse
-                                    a:<strong>
-                                        CONTACTO</strong> </p>
-                            </a>
-                            <div class="mbr-section-btn mb-4"><a onmousedown="sonido.play()"
-                                    class="btn btn-md btn-white-outline btn-bgr display-4" href="./Acerca.html">TÉRMINOS
-                                    DE
-                                    USO</a></div>
-
-
-                        </div>
-
-                        <p class="mb-4 pt-5 mbr-fonts-style subtext display-7">° Este servicio <strong>NO ES
-                                GRATUITO</strong>. <br>
-                            <strong>VÁLIDO </strong> para <strong>TODO</strong> el territorio <strong>
-                                ARGENTINO</strong>.
-                            <br>
-                            Sólo válido para <strong>números móviles</strong>.&nbsp;
-                        </p>
-                    </div>
-                </div>
-            </div>
+        <section id="dorado5" aria-labelledby="aviso-importante">
+            <h2 id="aviso-importante">IMPORTANTE</h2>
+            <p>Este servicio no brinda información sobre menores de 18 años ni de personas de exposición pública y política.
+                El informe que solicita es para obtener información que le ayude a resolver una situación que afecta su vida
+                privada (llamadas molestas, amenazas, acoso telefónico, búsqueda de personas, grooming, etc.)</p>
         </section>
+    </section>
 
         <section class="footer3 cid-sBncvWRgI9" once="footers" id="footer3-a">
 
@@ -971,9 +867,6 @@
         <script src="./index_files/navbar-dropdown.js.descarga"></script>
         <script src="./index_files/jquery.touch-swipe.min.js.descarga"></script>
         <script src="./index_files/jarallax.min.js.descarga"></script>
-        <script src="./index_files/jquery.formstyler.js.descarga"></script>
-        <script src="./index_files/jquery.formstyler.min.js.descarga"></script>
-        <script src="./index_files/jquery.datetimepicker.full.js.descarga"></script>
         <script src="./index_files/script.js.descarga"></script>
 
         <script src="./index_files/bootstrap.bundle.min.js.descarga"></script>
@@ -1008,7 +901,6 @@
 
         </script>
 
-<script defer src="./otros-servicios/comun/solicitudes.js?v=1"></script>
 <script defer src="./otros-servicios/comun/nav.js?v=2"></script>
 <script src="./otros-servicios/comun/registro.js?v=pedidos-1" data-dq-pagina="/index.html"></script>
 </body>

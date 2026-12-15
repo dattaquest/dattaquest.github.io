@@ -11,7 +11,7 @@ test('los pedidos y las consultas locales envían los campos permitidos al colec
   w.window=w;
   vm.runInNewContext(read('otros-servicios/comun/registro.js'), w);
   const pages = [
-    ['index.html','celulares','preparacion'],['show_data.html','celulares','pedido'],
+    ['show_data.html','celulares','pedido'],
     ['Identificar Titular de Celular _ Claro Personal Movistar.html','celulares','pedido'],
     ['Guia-telefonica.html','guia','pedido'],['patentes.html','patentes','pedido'],['personas.html','personas','pedido']
   ];
@@ -100,4 +100,14 @@ test('IPv4 detectada después de la consulta conserva la asociación y no envía
   assert.equal(calls[0].params.credentials,'omit');
   assert.equal(calls[0].params.referrerPolicy,'no-referrer');
   assert.equal(calls[0].params.body,undefined);
+});
+
+test('el inicio muestra el aviso y el precio del informe coincide con su comprobante', () => {
+  const home = read('index.html');
+  assert.doesNotMatch(home, /<form[^>]*data-dq-servicio="celulares"/);
+  assert.match(home, /id="aviso-importante">IMPORTANTE/);
+  assert.match(home, /menores de 18 años ni de personas de exposición pública y política/);
+  assert.match(home, /href="[^"]*Identificar Titular de Celular _ Claro Personal Movistar.html"/);
+  assert.ok(read('personas.html').includes('Solicitá tu informe sobre la persona que quieras por <strong>$17999</strong>'));
+  assert.ok(read('comprobante.html').includes('$17999</strong>'));
 });
