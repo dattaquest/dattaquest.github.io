@@ -286,6 +286,44 @@
             outline: none;
         }
 
+        /* Mantener el texto y el botón dentro de la placa incluso en pantallas angostas. */
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+            #dorado1 .mbr-section-title {font-size: 40px}
+        }
+        @media (max-width: 991.98px) {
+            html:not(.dq-android-index) #header2-1 > .container {
+                max-width: none;
+                padding: 0;
+            }
+            html:not(.dq-android-index) #dorado1 {left: 0; width: 100%}
+            html:not(.dq-android-index) #header2-1 > #jarallax-container-0 {
+                left: 100% !important;
+            }
+            html:not(.dq-android-index) #jarallax-container-0 > div {
+                height: 100% !important;
+                margin: 0 !important;
+                transform: none !important;
+            }
+            #dorado1 {padding-inline: 6px}
+            #dorado1 .contenedor-caja {
+                height: auto;
+                min-height: 560px;
+                padding: 32px 0;
+                min-width: 0;
+            }
+            #dorado1 .contenido.activo {
+                position: relative;
+                margin: 0 !important;
+                padding-inline: 8px;
+                max-width: 550px;
+            }
+            #dorado1 .contenido .mb-4 {margin-bottom: 1.1rem !important}
+            #dorado1 .mbr-section-title {font-size: clamp(22px, 6.8vw, 44px); line-height: 1.12}
+            #dorado1 .mbr-section-subtitle {font-size: clamp(20px, 5.3vw, 30px); line-height: 1.25}
+            #dorado1 .contenido p {font-size: clamp(16px, 3vw, 19px); line-height: 1.45}
+            #dorado1 .contenido .btn {font-size: 15px; padding: 12px; max-width: 100%; white-space: normal}
+        }
+
         /* FIN carrusel */
 
         @media (max-width: 991.98px) {
@@ -388,10 +426,7 @@
 </head>
 
 <body>
-    <script>
-        var sonido = new Audio();
-        sonido.src = "click.mp3";
-    </script>
+    <script defer src="./otros-servicios/comun/clic.js?v=1"></script>
 
 
     <link rel="stylesheet" href="./index_files/font-awesome.css">
@@ -402,9 +437,9 @@
 
             <div class="container" id="dorado6">
 
-                <button onmousedown="sonido.play()" class="navbar-toggler" type="button" data-toggle="collapse"
+                <button class="navbar-toggler" type="button" data-toggle="collapse"
                     data-target="#navbarSupportedContent" aria-controls="navbarNavAltMarkup" aria-expanded="false"
-                    aria-label="Toggle navigation" onmousedown="sonido.play()">
+                    aria-label="Toggle navigation">
                     <div class="hamburger">
                         <span></span>
                         <span></span>
@@ -416,7 +451,7 @@
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
 
                     <ul class="navbar-nav nav-dropdown nav-right mx-auto" data-app-modern-menu="true">
-                        <li class="nav-item"><a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
+                        <li class="nav-item"><a class="nav-link link text-primary display-4"
                                 href="index.html"> INICIO </a></li>
 
                         <li class="dq-servicios-nav">
@@ -425,9 +460,9 @@
                                 <div class="card">
                                     <div class="card-header" id="headingOne">
                                         <h5 id="tupapa">
-                                            <button type="button" onmousedown="sonido.play()" id="tumama" data-toggle="collapse"
+                                            <button type="button" id="tumama" data-toggle="collapse"
                                                 data-target="#collapseOne" aria-expanded="false"
-                                                aria-controls="collapseOne" onmousedown="sonido.play()">
+                                                aria-controls="collapseOne">
                                                 | SERVICIOS |
                                             </button>
                                         </h5>
@@ -436,18 +471,17 @@
                                     <div id="collapseOne" class="collapse hide" aria-labelledby="headingOne"
                                         data-parent="#accordion">
                                         <div id="tuhijo" class="card-body">
-                                            <a class="nav-link link text-primary display-4" href="./personas.html" onmousedown="sonido.play()">Informes de personas</a>
+                                            <a class="nav-link link text-primary display-4" href="./personas.html">Informes de personas</a>
                                             <hr color="#755E00">
-                                            <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                                href="./Identificar Titular de Celular _ Claro Personal Movistar.html"
-                                                onmousedown="sonido.play()">Titularidad de celular</a>
+                                            <a class="nav-link link text-primary display-4"
+                                                href="./Identificar Titular de Celular _ Claro Personal Movistar.html">Titularidad de celular</a>
                                             <hr color="#755E00">
-                                            <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                                href="./Guia-telefonica.html" onmousedown="sonido.play()">Guía
+                                            <a class="nav-link link text-primary display-4"
+                                                href="./Guia-telefonica.html">Guía
                                                 telefonica nacional</a>
                                             <hr color="#755E00">
-                                            <a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                                href="./patentes.html" id="patentes" onmousedown="sonido.play()"> Nro.
+                                            <a class="nav-link link text-primary display-4"
+                                                href="./patentes.html" id="patentes"> Nro.
                                                 de patentes</a>
                                             <hr color="#755E00">
                                             <a class="nav-link link text-primary display-4" aria-disabled="true">Dominio propiedad inmueble<br>(próximamente)</a>
@@ -466,35 +500,34 @@
 <li class="nav-item dq-otros-nav">
   <div class="dq-nav-box card">
     <div class="dq-nav-heading card-header" id="dqHeadingOtros">
-      <h5 class="dq-nav-title"><button type="button" class="dq-nav-trigger" id="dqBotonOtros" data-toggle="collapse" data-target="#dqCollapseOtros" aria-expanded="false" aria-controls="dqCollapseOtros" onmousedown="sonido.play()">| OTROS SERVICIOS |</button></h5>
+      <h5 class="dq-nav-title"><button type="button" class="dq-nav-trigger" id="dqBotonOtros" data-toggle="collapse" data-target="#dqCollapseOtros" aria-expanded="false" aria-controls="dqCollapseOtros">| OTROS SERVICIOS |</button></h5>
     </div>
     <div id="dqCollapseOtros" class="collapse" aria-labelledby="dqHeadingOtros">
-      <div class="dq-subnav card-body"><a class="nav-link link text-primary display-4" href="./otros-servicios/prestadores/index.html" onmousedown="sonido.play()">Buscador de prestadores</a>
+      <div class="dq-subnav card-body"><a class="nav-link link text-primary display-4" href="./otros-servicios/prestadores/index.html">Buscador de prestadores</a>
 <hr class="dq-menu-separator">
-<a class="nav-link link text-primary display-4" href="./otros-servicios/prefijos/index.html" onmousedown="sonido.play()">Prefijos</a>
+<a class="nav-link link text-primary display-4" href="./otros-servicios/prefijos/index.html">Prefijos</a>
 <hr class="dq-menu-separator">
-<a class="nav-link link text-primary display-4" href="./otros-servicios/cuil/index.html" onmousedown="sonido.play()">CUIL/CUIT</a>
+<a class="nav-link link text-primary display-4" href="./otros-servicios/cuil/index.html">CUIL/CUIT</a>
 <hr class="dq-menu-separator">
-<a class="nav-link link text-primary display-4" href="./otros-servicios/radicacion/index.html" onmousedown="sonido.play()">Radicación de patente</a>
+<a class="nav-link link text-primary display-4" href="./otros-servicios/radicacion/index.html">Radicación de patente</a>
 <hr class="dq-menu-separator">
-<a class="nav-link link text-primary display-4" href="./otros-servicios/informacion-patentes/index.html" onmousedown="sonido.play()">Información de patentes</a>
+<a class="nav-link link text-primary display-4" href="./otros-servicios/informacion-patentes/index.html">Información de patentes</a>
 <hr class="dq-menu-separator">
-<a class="nav-link link text-primary display-4" href="./otros-servicios/imei/index.html" onmousedown="sonido.play()">Verificador de IMEI</a>
+<a class="nav-link link text-primary display-4" href="./otros-servicios/imei/index.html">Verificador de IMEI</a>
 <hr class="dq-menu-separator">
-<a class="nav-link link text-primary display-4" href="./otros-servicios/dolar/index.html" onmousedown="sonido.play()">Cotización del dólar</a></div>
+<a class="nav-link link text-primary display-4" href="./otros-servicios/dolar/index.html">Cotización del dólar</a></div>
     </div>
   </div>
 </li>
-<li class="nav-item"><a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                href="./index.html"> <img src="./index_files/v2.png" alt="Celudatos" height="28px"
-                                    onmousedown="sonido.play()"> </a>
+<li class="nav-item"><a class="nav-link link text-primary display-4"
+                                href="./index.html"> <img src="./index_files/v2.png" alt="Celudatos" height="28px"> </a>
 
                         </li>
-                        <li class="nav-item"><a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                href="./Acerca.html" onmousedown="sonido.play()"> NOSOTROS </a>
+                        <li class="nav-item"><a class="nav-link link text-primary display-4"
+                                href="./Acerca.html"> NOSOTROS </a>
                         </li>
-                        <li class="nav-item"><a onmousedown="sonido.play()" class="nav-link link text-primary display-4"
-                                href="./Contacto.html" onmousedown="sonido.play()"> CONTACTO </a>
+                        <li class="nav-item"><a class="nav-link link text-primary display-4"
+                                href="./Contacto.html"> CONTACTO </a>
 
 
                         </li>
@@ -521,8 +554,15 @@
 
         <div class="container">
             <div class="contenedor text-content" id="dorado1">
-                <button onmousedown="sonido.play()" id="prevBtn">◀</button>
+                <button id="prevBtn">◀</button>
                 <div class="contenedor-caja media-container-row ">
+                    <div class="contenido col-md-12 mb-4" id="identificacion-persona">
+                        <h3 class="mb-4 mbr-fonts-style mbr-section-title mbr-bold display-1">IDENTIFICACIÓN DE PERSONA</h3>
+                        <h3 class="mbr-section-subtitle mbr-fonts-style mb-4 mbr-bold display-5">Informe por nombre y DNI<br><strong>$29999,99</strong></h3>
+                        <p class="mb-4 mbr-fonts-style display-7">Consultá datos de identidad, domicilios, historia laboral, actividad comercial, vínculos, situación ante el BCRA y teléfonos fijos y celulares, según disponibilidad.</p>
+                        <p class="mb-4 mbr-fonts-style display-7"><strong>Válido para TODO el territorio ARGENTINO.</strong></p>
+                        <div class="mbr-section-btn"><a class="btn btn-md btn-black display-4" href="./personas.html">SOLICITAR INFORME</a></div>
+                    </div>
                     <!-- Averiguar titular & origen de movil -->
                     <div class="contenido col-md-12 mb-4">
                         <h3 class="mb-4 mbr-fonts-style mbr-section-title mbr-bold display-1">AVERIGUAR TITULAR & ORIGEN
@@ -533,7 +573,7 @@
                             DNI y domicilio del titular de la línea dentro de las 24 hs. </p>
                         <p class="mb-4 mbr-fonts-style display-7"><strong>Valido para TODO el territorio
                                 ARGENTINO.</strong></p>
-                        <div class="mbr-section-btn"><a class="btn btn-md btn-black display-4" onmousedown="sonido.play()" href="./Identificar Titular de Celular _ Claro Personal Movistar.html">SOLICITAR
+                        <div class="mbr-section-btn"><a class="btn btn-md btn-black display-4" href="./Identificar Titular de Celular _ Claro Personal Movistar.html">SOLICITAR
                                 INFORME</a></div>
                     </div>
                     <!-- Averiguar por numero telefonico -->
@@ -546,7 +586,7 @@
                             DNI y domicilio del titular de la línea dentro de las 24 hs. </p>
                         <p class="mb-4 mbr-fonts-style display-7"><strong>Valido para TODO el territorio
                                 ARGENTINO.</strong></p>
-                                <div class="mbr-section-btn"><a class="btn btn-md btn-black display-4" onmousedown="sonido.play()" href="./Guia-telefonica.html">SOLICITAR
+                                <div class="mbr-section-btn"><a class="btn btn-md btn-black display-4" href="./Guia-telefonica.html">SOLICITAR
                                     INFORME</a></div>
 
                     </div>
@@ -558,7 +598,7 @@
                             marca, modelo, titular, DNI y domicilio del titular de la patente dentro de las 24 hs. </p>
                         <p class="mb-4 mbr-fonts-style display-7"><strong>Valido para TODO el territorio
                                 ARGENTINO.</strong></p>
-                        <div class="mbr-section-btn"><a onmousedown="sonido.play()"
+                        <div class="mbr-section-btn"><a
                                 class="btn btn-md btn-black display-4"
                                 href="./patentes.html">SOLICITAR
                                 INFORME</a></div>
@@ -571,7 +611,7 @@
                         <h3 class="mbr-section-subtitle mbr-fonts-style mb-4 mbr-bold display-5">¡Próximamente!</h3>
                         </div>
                 </div>
-                <button onmousedown="sonido.play()" id="nextBtn">▶</button>
+                <button id="nextBtn">▶</button>
             </div>
         </div>
         <div id="jarallax-container-0"
@@ -591,10 +631,10 @@
         <label class="accordion-header" for="servicio-personas">Informes de personas</label>
         <div class="accordion-content dq-personas-info">
             <div class="container">
-                <h4 class="mbr-section-subtitle align-center mbr-fonts-style mb-4 display-5">Informe de una persona por DNI</h4>
+                <h4 class="mbr-section-subtitle align-center mbr-fonts-style mb-4 display-5">Informe de una persona por DNI · <strong>$29999,99</strong></h4>
                 <p class="mbr-text mbr-fonts-style display-7">Pedí un informe de una persona en cualquier punto de la Argentina. Según los registros disponibles, incluye datos de identidad, domicilios vinculados, historia laboral, actividades comerciales, vínculos, situación ante el BCRA y teléfonos fijos o celulares.</p>
                 <p class="mbr-text mbr-fonts-style display-7">Ingresá el nombre completo y el DNI de la persona junto con tu correo. Al confirmar, recibís un ticket para identificar tu pedido.</p>
-                <div class="mbr-section-btn align-center"><a class="btn btn-black display-4" href="./personas.html" onmousedown="sonido.play()">SOLICITAR INFORME</a></div>
+                <div class="mbr-section-btn align-center"><a class="btn btn-black display-4" href="./personas.html">SOLICITAR INFORME</a></div>
             </div>
         </div>
 
@@ -626,7 +666,7 @@
                     <p class="mbr-text mbr-fonts-style mb-4 display-7"><strong>
                             ¿ACOSO TELEFÓNICO? ¿AMENAZAS? ¿MOLESTAN POR MENSAJES? ¿LLAMADAS MOLESTAS? ¿LLAMAN Y CORTAN?
                             ¡NO TE QUEDES CON LA DUDA!</strong>&nbsp;</p>
-                    <div class="mbr-section-btn mt-3"><a onmousedown="sonido.play()" class="btn btn-black display-4"
+                    <div class="mbr-section-btn mt-3"><a class="btn btn-black display-4"
                             href="./Identificar Titular de Celular _ Claro Personal Movistar.html">SOLICITAR INFORME</a>
                     </div>
                 </div>
@@ -657,7 +697,7 @@
                     </div>
                 </div>
                 <div class="card-box align-center">
-                    <div class="mbr-section-btn mt-3"><a onmousedown="sonido.play()" class="btn btn-black display-4"
+                    <div class="mbr-section-btn mt-3"><a class="btn btn-black display-4"
                             href="./Guia-telefonica.html">SOLICITAR INFORME</a></div>
                 </div>
             </div>
@@ -687,7 +727,7 @@
                 </div>
             </div>
             <div class="card-box align-center">
-                <div class="mbr-section-btn mt-3"><a onmousedown="sonido.play()" class="btn btn-black display-4"
+                <div class="mbr-section-btn mt-3"><a class="btn btn-black display-4"
                         href="./patentes.html">SOLICITAR INFORME</a></div>
             </div>
         </div>
@@ -721,12 +761,12 @@
             <th>Para que compañías/empresas es válido | Área de cobertura</th>
         </tr>
         <tr>
-            <td><a class="linkes" onmousedown="sonido.play()" href="./personas.html">Informe de personas</a></td>
+            <td><a class="linkes" href="./personas.html">Informe de personas</a></td>
             <td>Nombre y apellido, DNI, nacimiento y defunción si corresponde, domicilios, historia laboral, actividades comerciales y condición ante ARCA, vínculos relacionados, situación BCRA y cheques, teléfonos fijos y celulares.</td>
             <td>Para <strong>TODO</strong> el territorio <strong>ARGENTINO</strong>.</td>
         </tr>
         <tr>
-            <td> <a class="linkes" onmousedown="sonido.play()"
+            <td> <a class="linkes"
                     href="./Identificar Titular de Celular _ Claro Personal Movistar.html">Titularidad de líneas
                     móviles</a></td>
             <td>Nombre completo o Razón Social, Apellido, DNI / CUIL / CUIT, Operadora Telefónica. Fecha de
@@ -735,14 +775,14 @@
                     NO </strong> es válido para números fijos.</td>
         </tr>
         <tr>
-            <td> <a class="linkes" onmousedown="sonido.play()" href="./Guia-telefonica.html"> Titularidad de línea fija </a></td>
+            <td> <a class="linkes" href="./Guia-telefonica.html"> Titularidad de línea fija </a></td>
             <td>Nombre completo o Razón Social, Apellido, DNI / CUIL / CUIT, Operadora Telefónica. Fecha de
                 nacimiento, Domicilio (Direcciones vinculadas), Situación BCRA (Evolución de Situación y Cheques), Actividades Comerciales (Inscripción y Condición ARCA), etc.  </td>
             <td>El servicio sólo es válido para números de Telefónica, Telecom, Movistar, Claro, Telecentro, Prima.
                 S.A., etc. <strong> NO </strong> es válido para números móviles/celulares. </td>
         </tr>
         <tr>
-            <td> <a class="linkes"  onmousedown="sonido.play()" href="./patentes.html"> Identificación de Patentes </a></td>
+            <td> <a class="linkes" href="./patentes.html"> Identificación de Patentes </a></td>
             <td>Nombre completo o Razón Social, Apellido, DNI / CUIL / CUIT, Informe del automotor, Empresa Automotriz, Fecha de
                 nacimiento, Domicilio (Direcciones vinculadas), Situación BCRA (Evolución de Situación y Cheques), Actividades Comerciales (Inscripción y Condición ARCA), etc.   </td>
             <td>Renault, Ford, Peugeot, Fiat, Volkswagen, Hyundai, Toyota, etc. </td>
@@ -775,11 +815,11 @@
                                     <strong>Métodos de Pago</strong>
                                 </h5>
                                 <p class="mbr-text mbr-fonts-style display-7">Para solicitar el Informe de
-                                    <strong> <a class="linkes"  onmousedown="sonido.play()" href="./Identificar%20Titular%20de%20Celular%20_%20Claro%20Personal%20Movistar.html"> Averiguación de Titular de Número de Celular</a></strong>,
-                                    <strong> <a class="linkes"  onmousedown="sonido.play()" href="./patentes.html"> Patentes</a></strong>,
-                                    <strong> <a class="linkes"  onmousedown="sonido.play()" href="./Guia-telefonica.html"> Telefonía fija</a></strong>,
-                                    <strong> <a class="linkes"  onmousedown="sonido.play()" href="./personas.html"> DNI</a></strong>,
-                                    <strong> <a class="linkes"  onmousedown="sonido.play()" href="./personas.html"> Dirección</a></strong>,
+                                    <strong> <a class="linkes" href="./Identificar%20Titular%20de%20Celular%20_%20Claro%20Personal%20Movistar.html"> Averiguación de Titular de Número de Celular</a></strong>,
+                                    <strong> <a class="linkes" href="./patentes.html"> Patentes</a></strong>,
+                                    <strong> <a class="linkes" href="./Guia-telefonica.html"> Telefonía fija</a></strong>,
+                                    <strong> <a class="linkes" href="./personas.html"> DNI</a></strong>,
+                                    <strong> <a class="linkes" href="./personas.html"> Dirección</a></strong>,
                                     <strong>RPI</strong>, etc... No necesita tarjeta de
                                     crédito. Aceptamos la acreditación del pago mediante: Transferencias bancarias,
                                     Depósitos en cuenta, Transferencias desde cuentas digitales, etc. Aprovechá el
@@ -790,7 +830,7 @@
                                     <span class="currentcost mbr-fonts-style pr-2 display-2">$17999,99 </span>
                                     <span class="oldcost mbr-fonts-style display-2">$23000,00</span> <img class="display-2" src="hot-sale-.png" alt="" style="width: 70px; position: absolute; padding-top: 5px; display:inline;">
                                 </div>
-                                <div class="mbr-section-btn pt-3"><a onmousedown="sonido.play()"
+                                <div class="mbr-section-btn pt-3"><a
                                         href="./Identificar Titular de Celular _ Claro Personal Movistar.html"
                                         class="btn btn-primary display-4">SOLICITAR INFORME</a></div>
                             </div>
@@ -831,21 +871,19 @@
 
 
 
-                            <li class="foot-menu-item mbr-fonts-style display-7"><a onmousedown="sonido.play()"
-                                    href="./index.html" class="text-primary" onmousedown="sonido.play()"> DattaQuest
+                            <li class="foot-menu-item mbr-fonts-style display-7"><a
+                                    href="./index.html" class="text-primary"> DattaQuest
                                 </a></a></li>
                             <li class="foot-menu-item mbr-fonts-style display-7">
-                                <a onmousedown="sonido.play()" class="text-primary" href="./Servicios.html"
-                                    onmousedown="sonido.play()">Servicios</a>
+                                <a class="text-primary" href="./Servicios.html">Servicios</a>
                             </li>
                             <li class="foot-menu-item mbr-fonts-style display-7">
-                                <a onmousedown="sonido.play()" class="text-primary" href="./Contacto.html"
-                                    onmousedown="sonido.play()">Contactanos</a>
+                                <a class="text-primary" href="./Contacto.html">Contactanos</a>
                             </li>
-                            <li class="foot-menu-item mbr-fonts-style display-7"><a onmousedown="sonido.play()"
-                                    href="./Notas.html" class="text-primary" onmousedown="sonido.play()">Notas</a></li>
-                            <li class="foot-menu-item mbr-fonts-style display-7"><a onmousedown="sonido.play()"
-                                    href="./Acerca.html" class="text-primary" onmousedown="sonido.play()">Términos de
+                            <li class="foot-menu-item mbr-fonts-style display-7"><a
+                                    href="./Notas.html" class="text-primary">Notas</a></li>
+                            <li class="foot-menu-item mbr-fonts-style display-7"><a
+                                    href="./Acerca.html" class="text-primary">Términos de
                                     uso</a></li>
                         </ul>
                     </div>

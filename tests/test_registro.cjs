@@ -108,6 +108,18 @@ test('el inicio muestra el aviso y el precio del informe coincide con su comprob
   assert.match(home, /id="aviso-importante">IMPORTANTE/);
   assert.match(home, /menores de 18 años ni de personas de exposición pública y política/);
   assert.match(home, /href="[^"]*Identificar Titular de Celular _ Claro Personal Movistar.html"/);
-  assert.ok(read('personas.html').includes('Solicitá tu informe sobre la persona que quieras por <strong>$17999</strong>'));
-  assert.ok(read('comprobante.html').includes('$17999</strong>'));
+  assert.ok(read('personas.html').includes('Solicitá tu informe sobre la persona que quieras por <strong>$29999,99</strong>'));
+  assert.ok(read('comprobante.html').includes('$29999,99</strong>'));
+});
+
+test('el carrusel enlaza a Personas y el comprobante distingue fijos y celulares', () => {
+  const slide = read('index.html').split('id="identificacion-persona">')[1].split('</div>')[0];
+  assert.ok(slide.includes('IDENTIFICACIÓN DE PERSONA'));
+  assert.ok(slide.includes('$29999,99'));
+  assert.ok(slide.includes('href="./personas.html"'));
+  for (const file of ['personas.html', 'comprobante.html']) {
+    const html = read(file);
+    assert.match(html, /Teléfonos<\/strong>[^.]*Números fijos\./);
+    assert.match(html, /Celulares<\/strong>[^.]*Buscar celular de una persona\./);
+  }
 });

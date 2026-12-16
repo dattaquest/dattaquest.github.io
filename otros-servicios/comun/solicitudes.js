@@ -43,6 +43,13 @@
   const form = document.querySelector('form[data-dq-servicio]');
   if (!form) return;
   const service = form.dataset.dqServicio;
+  if (service === 'personas') {
+    byId('dq-celulares')?.addEventListener('click', () => {
+      byId('nombre').focus({preventScroll:true});
+      byId('nombre').scrollIntoView({block:'center'});
+    });
+  }
+  const navigate = url => window.DattaClick ? window.DattaClick.navigate(url) : location.assign(url);
   const button = form.querySelector('[type=submit]');
   const message = document.createElement('div');
   message.className = 'dq-aviso';
@@ -127,7 +134,7 @@
       if (form.dataset.dqAccion === 'preparacion') {
         const [area,numero] = order.concept.split('-');
         sessionStorage.setItem(draft,JSON.stringify({area,numero,compania:order.carrier,email:order.email}));
-        location.assign('./show_data.html');
+        navigate('./show_data.html');
         return;
       }
       const previous = read(pending);
@@ -158,7 +165,7 @@
       sessionStorage.setItem(key+ticket,JSON.stringify(order));
       sessionStorage.removeItem(pending);
       form.dispatchEvent(new CustomEvent('dq:pedido',{bubbles:true}));
-      location.assign('./comprobante.html#'+ticket);
+      navigate('./comprobante.html#'+ticket);
     } catch {
       reset();
       notify(ticket ? 'Solicitud registrada. Guardá tu ticket '+ticket+' y contactá a DattaQuest.' :
