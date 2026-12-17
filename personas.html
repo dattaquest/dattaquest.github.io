@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./Realizar Pago_files/style(1).css">
   <link rel="stylesheet" href="./Realizar Pago_files/mbr-additional.css" type="text/css">
   <link rel="stylesheet" href="./otros-servicios/comun/nav.css?v=5">
-  <link rel="stylesheet" href="./otros-servicios/comun/informes.css?v=4">
+  <link rel="stylesheet" href="./otros-servicios/comun/informes.css?v=5">
   <script defer src="./otros-servicios/comun/nav.js?v=2"></script>
   <script defer src="./otros-servicios/comun/registro.js?v=pedidos-1" data-dq-pagina="/personas.html"></script>
   <script defer src="./otros-servicios/comun/solicitudes.js?v=3"></script>
@@ -130,6 +130,28 @@
     <p>Solicitá tu informe sobre la persona que quieras por <strong>$17999,99</strong></p>
   </header>
   <div class="dq-columnas">
+    <section class="dq-panel">
+      <h2>Solicitá tu informe</h2>
+      <form data-dq-servicio="personas" data-dq-accion="pedido" action="./comprobante.html" method="post">
+        <fieldset>
+          <legend>Datos de la persona</legend>
+          <label for="nombre">Nombre y apellido</label>
+          <input id="nombre" name="nombre" type="text" placeholder="Nombre y apellido completos" maxlength="120" autocomplete="off" required>
+          <label for="dni">DNI</label>
+          <input id="dni" name="dni" type="text" inputmode="numeric" placeholder="Sin puntos" maxlength="10" autocomplete="off" required>
+        </fieldset>
+        <fieldset>
+          <legend>Tus datos</legend>
+          <label for="email">Tu correo electrónico</label>
+          <input id="email" name="email" type="email" placeholder="nombre@ejemplo.com" maxlength="254" autocomplete="email" required>
+        </fieldset>
+        <div class="dq-accion">
+          <button type="submit">SOLICITAR INFORME</button>
+        </div>
+        <small>Al confirmar se genera tu ticket. Usamos los datos para gestionar el pedido. <a href="./Acerca.html#registro-consultas">Datos del registro</a></small>
+      </form>
+      <noscript>Activá JavaScript para solicitar tu informe.</noscript>
+    </section>
     <section class="dq-incluye">
       <h2>¿Qué incluye el informe?</h2>
       <ul>
@@ -149,28 +171,6 @@
         <div><strong>Teléfonos</strong><span>Números fijos.</span></div></li>
       </ul>
       <small>El contenido depende de la disponibilidad de los registros.</small>
-    </section>
-    <section class="dq-panel">
-      <h2>Solicitá tu informe</h2>
-      <form data-dq-servicio="personas" data-dq-accion="pedido" action="./comprobante.html" method="post">
-        <fieldset>
-          <legend>Datos de la persona</legend>
-          <label for="nombre">Nombre y apellido</label>
-          <input id="nombre" name="nombre" type="text" placeholder="Nombre y apellido completos" maxlength="120" autocomplete="off" required>
-          <label for="dni">DNI</label>
-          <input id="dni" name="dni" type="text" inputmode="numeric" placeholder="Sin puntos" maxlength="10" autocomplete="off" required>
-        </fieldset>
-        <fieldset>
-          <legend>Tus datos</legend>
-          <label for="email">Tu correo electrónico</label>
-          <input id="email" name="email" type="email" placeholder="nombre@ejemplo.com" maxlength="254" autocomplete="email" required>
-        </fieldset>
-        <div class="dq-importe"><strong>Importe · $17999,99</strong>
-          <button type="submit">SOLICITAR INFORME</button>
-        </div>
-        <small>Al confirmar se genera tu ticket. Usamos los datos para gestionar el pedido. <a href="./Acerca.html#registro-consultas">Datos del registro</a></small>
-      </form>
-      <noscript>Activá JavaScript para solicitar tu informe.</noscript>
     </section>
   </div>
 </main>
