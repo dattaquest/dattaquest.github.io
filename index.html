@@ -204,12 +204,16 @@
 
         #servicios-inicio .dq-personas-info h4 {font-size:clamp(21px,2vw,31px);line-height:1.25}
         #servicios-inicio .dq-personas-info p {font-size:clamp(16px,1.3vw,21px);line-height:1.5;color:#555}
-        #servicios-inicio #gris {
-            margin-top: 0;
-            cursor: default;
-            padding-left: calc(10px + 1em);
+        #servicios-inicio .accordion-toggle:checked + label + .dq-proximamente {
+            height:auto; padding:14px; text-align:center; font-size:18px; color:#616161;
         }
-        #servicios-inicio #gris::before {content:none}
+        #servicios-inicio h4 strong {white-space:nowrap}
+        #dorado1 #celular-por-persona .mbr-section-title {
+            font-size:clamp(22px,6vw,40px); line-height:1.12; text-wrap:balance;
+        }
+        @media (min-width:992px) and (max-width:1199.98px) {
+            #dorado1 #celular-por-persona .mbr-section-title {font-size:33px}
+        }
         #servicios-inicio .accordion-toggle:not(:checked) + label + .accordion-content {visibility:hidden}
         #servicios-inicio .accordion-toggle:focus-visible + label {outline: 3px solid #9f7535;outline-offset: -4px}
         #servicios-inicio .accordion-toggle, #servicios-inicio .accordion-header {
@@ -473,6 +477,8 @@
                                         <div id="tuhijo" class="card-body">
                                             <a class="nav-link link text-primary display-4" href="./personas.html">Informes de personas</a>
                                             <hr color="#755E00">
+                                            <a class="nav-link link text-primary display-4" href="./celular-por-persona.html">Averiguación de celular a partir de una persona</a>
+                                            <hr color="#755E00">
                                             <a class="nav-link link text-primary display-4"
                                                 href="./Identificar Titular de Celular _ Claro Personal Movistar.html">Titularidad de celular</a>
                                             <hr color="#755E00">
@@ -559,9 +565,16 @@
                     <div class="contenido col-md-12 mb-4" id="identificacion-persona">
                         <h3 class="mb-4 mbr-fonts-style mbr-section-title mbr-bold display-1">IDENTIFICACIÓN DE PERSONA</h3>
                         <h3 class="mbr-section-subtitle mbr-fonts-style mb-4 mbr-bold display-5">Informe por nombre y DNI<br><strong>$17999,99</strong></h3>
-                        <p class="mb-4 mbr-fonts-style display-7">Consultá datos de identidad, domicilios, historia laboral, actividad comercial, vínculos, situación ante el BCRA y teléfonos fijos y celulares, según disponibilidad.</p>
+                        <p class="mb-4 mbr-fonts-style display-7">Consultá datos de identidad, domicilios, historia laboral, actividad comercial, vínculos, situación ante el BCRA y teléfonos fijos, según disponibilidad.</p>
                         <p class="mb-4 mbr-fonts-style display-7"><strong>Válido para TODO el territorio ARGENTINO.</strong></p>
                         <div class="mbr-section-btn"><a class="btn btn-md btn-black display-4" href="./personas.html">SOLICITAR INFORME</a></div>
+                    </div>
+                    <div class="contenido col-md-12 mb-4" id="celular-por-persona">
+                        <h3 class="mb-4 mbr-fonts-style mbr-section-title mbr-bold display-1">AVERIGUACIÓN DE CELULAR A PARTIR DE UNA PERSONA</h3>
+                        <h3 class="mbr-section-subtitle mbr-fonts-style mb-4 mbr-bold display-5">Por nombre y apellido o DNI<br><strong>$29999,99</strong></h3>
+                        <p class="mb-4 mbr-fonts-style display-7">Solicitá la búsqueda del número de celular asociado a una persona. Podés ingresar ambos datos para distinguir entre personas con el mismo nombre.</p>
+                        <p class="mb-4 mbr-fonts-style display-7"><strong>Válido para TODO el territorio ARGENTINO.</strong></p>
+                        <div class="mbr-section-btn"><a class="btn btn-md btn-black display-4" href="./celular-por-persona.html">SOLICITAR INFORME</a></div>
                     </div>
                     <!-- Averiguar titular & origen de movil -->
                     <div class="contenido col-md-12 mb-4">
@@ -632,9 +645,20 @@
         <div class="accordion-content dq-personas-info">
             <div class="container">
                 <h4 class="mbr-section-subtitle align-center mbr-fonts-style mb-4 display-5">Informe de una persona por DNI · <strong>$17999,99</strong></h4>
-                <p class="mbr-text mbr-fonts-style display-7">Pedí un informe de una persona en cualquier punto de la Argentina. Según los registros disponibles, incluye datos de identidad, domicilios vinculados, historia laboral, actividades comerciales, vínculos, situación ante el BCRA y teléfonos fijos o celulares.</p>
+                <p class="mbr-text mbr-fonts-style display-7">Pedí un informe de una persona en cualquier punto de la Argentina. Según los registros disponibles, incluye datos de identidad, domicilios vinculados, historia laboral, actividades comerciales, vínculos, situación ante el BCRA y teléfonos fijos.</p>
                 <p class="mbr-text mbr-fonts-style display-7">Ingresá el nombre completo y el DNI de la persona junto con tu correo. Al confirmar, recibís un ticket para identificar tu pedido.</p>
                 <div class="mbr-section-btn align-center"><a class="btn btn-black display-4" href="./personas.html">SOLICITAR INFORME</a></div>
+            </div>
+        </div>
+
+        <input type="checkbox" id="servicio-celular-persona" class="accordion-toggle" />
+        <label class="accordion-header" for="servicio-celular-persona">Averiguación de celular a partir de una persona</label>
+        <div class="accordion-content dq-personas-info">
+            <div class="container">
+                <h4 class="mbr-section-subtitle align-center mbr-fonts-style mb-4 display-5">Búsqueda de celular por nombre o DNI · <strong>$29999,99</strong></h4>
+                <p class="mbr-text mbr-fonts-style display-7">Buscamos el número de celular asociado a una persona en Argentina. Ingresá su nombre y apellido, su DNI o ambos datos. El resultado depende de los registros disponibles.</p>
+                <p class="mbr-text mbr-fonts-style display-7">Podés pedir tu propio número o hacer la consulta con autorización del titular. Al confirmar, recibís un ticket para identificar el pedido.</p>
+                <div class="mbr-section-btn align-center"><a class="btn btn-black display-4" href="./celular-por-persona.html">SOLICITAR INFORME</a></div>
             </div>
         </div>
 
@@ -642,7 +666,7 @@
         <label class="accordion-header" id="Identificar" for="servicio-celular"> Identificar Titular de Celular </label>
         <div class="accordion-content">
             <h4 class="mbr-section-subtitle align-center mbr-fonts-style mb-4 display-5">
-                Cómo saber de quién es un número de teléfono celular</h4>
+                Cómo saber de quién es un número de teléfono celular · <strong>$17999,99</strong></h4>
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-md-12 col-lg-12">
@@ -679,7 +703,7 @@
         <label class="accordion-header" for="servicio-telefono"> Averiguación por Número Telefónico</label>
         <div class="accordion-content">
             <h4 class="mbr-section-subtitle align-center mbr-fonts-style mb-4 display-5"> ¿Cómo averiguo número
-                telefónico?</h4>
+                telefónico? · <strong>$17999,99</strong></h4>
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-md-12 col-lg-12">
@@ -707,7 +731,7 @@
         <label class="accordion-header" for="servicio-patentes">Identificación por Patentes</label>
         <div class="accordion-content">
             <h4 class="mbr-section-subtitle align-center mbr-fonts-style mb-4 display-5">
-                Cómo identificar a alguien por la patente de un vehículo</h4>
+                Cómo identificar a alguien por la patente de un vehículo · <strong>$17999,99</strong></h4>
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-md-12 col-lg-12">
@@ -732,7 +756,9 @@
             </div>
         </div>
 
-        <div class="accordion-header" id="gris" aria-disabled="true">Dominio Propiedad Inmueble (próximamente)</div>
+        <input type="checkbox" id="servicio-inmueble" class="accordion-toggle" />
+        <label class="accordion-header" id="gris" for="servicio-inmueble">Dominio Propiedad Inmueble (próximamente)</label>
+        <div class="accordion-content dq-proximamente">(Próximamente)</div>
     </div>
 
     <audio id="sonido-papel" src="./Papel.mp3" preload="auto"></audio>
@@ -762,7 +788,12 @@
         </tr>
         <tr>
             <td><a class="linkes" href="./personas.html">Informe de personas</a></td>
-            <td>Nombre y apellido, DNI, nacimiento y defunción si corresponde, domicilios, historia laboral, actividades comerciales y condición ante ARCA, vínculos relacionados, situación BCRA y cheques, teléfonos fijos y celulares.</td>
+            <td>Nombre y apellido, DNI, nacimiento y defunción si corresponde, domicilios, historia laboral, actividades comerciales y condición ante ARCA, vínculos relacionados, situación BCRA y cheques, teléfonos fijos.</td>
+            <td>Para <strong>TODO</strong> el territorio <strong>ARGENTINO</strong>.</td>
+        </tr>
+        <tr>
+            <td><a class="linkes" href="./celular-por-persona.html">Averiguación de celular a partir de una persona</a></td>
+            <td>Número de celular asociado a la persona, según disponibilidad. Se puede solicitar con nombre y apellido, DNI o ambos.</td>
             <td>Para <strong>TODO</strong> el territorio <strong>ARGENTINO</strong>.</td>
         </tr>
         <tr>

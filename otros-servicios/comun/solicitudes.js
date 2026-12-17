@@ -2,6 +2,7 @@
   'use strict';
   const endpoint = 'https://dattaquest-consultacuit.sizedhatch64.chatgpt.site/api/solicitudes';
   const services = {
+    celularPersona: 'Averiguación de celular a partir de una persona',
     personas: 'Informe de Persona', guia: 'Titularidad de línea fija',
     celulares: 'Titularidad de celular', patentes: 'Identificación de patentes'
   };
@@ -18,7 +19,7 @@
     const order = ticketFormat.test(ticket) && read(key + ticket);
     if (!order || !Object.hasOwn(services, order.service)) return;
     const {name, email, carrier, concept, service} = order;
-    const fields = [['Ticket',ticket],['Informe',services[service]],['Concepto',concept],
+    const fields = [['Ticket',ticket],['Informe',services[service]],[service === 'celularPersona' ? 'DNI' : 'Concepto',concept],
       ['Nombre',name],['Tu Email',email],['Compañía',carrier]];
     for (const [label,value] of fields) {
       if (!value) continue;
@@ -43,12 +44,6 @@
   const form = document.querySelector('form[data-dq-servicio]');
   if (!form) return;
   const service = form.dataset.dqServicio;
-  if (service === 'personas') {
-    byId('dq-celulares')?.addEventListener('click', () => {
-      byId('nombre').focus({preventScroll:true});
-      byId('nombre').scrollIntoView({block:'center'});
-    });
-  }
   const navigate = url => window.DattaClick ? window.DattaClick.navigate(url) : location.assign(url);
   const button = form.querySelector('[type=submit]');
   const message = document.createElement('div');
@@ -86,12 +81,18 @@
     const field = name => String(data.get(name) || '').trim().replace(/\s+/g,' ');
     const digits = name => field(name).replace(/[ .()-]/g,'');
     const order = {service};
-    if (service === 'personas') {
+    if (service === 'personas' || service === 'celularPersona') {
+      const mobile = service === 'celularPersona';
       order.name = field('nombre').normalize('NFC');
       order.concept = digits('dni');
-      if (!/^\p{L}[\p{L}\p{M}.'’\-]*(?: \p{L}[\p{L}\p{M}.'’\-]*)+$/u.test(order.name))
+      if (mobile) {
+        if (!order.name && !order.concept) throw new Error('Ingresá nombre y apellido, DNI o ambos.');
+        order.authorized = data.has('autorizacion');
+        if (!order.authorized) throw new Error('Confirmá que tenés autorización para la búsqueda.');
+      }
+      if ((!mobile || order.name) && !/^\p{L}[\p{L}\p{M}.'’\-]*(?: \p{L}[\p{L}\p{M}.'’\-]*)+$/u.test(order.name))
         throw new Error('Ingresá el nombre y el apellido completos.');
-      if (!/^\d{6,8}$/.test(order.concept) || /^0+$/.test(order.concept))
+      if ((!mobile || order.concept) && (!/^\d{6,8}$/.test(order.concept) || /^0+$/.test(order.concept)))
         throw new Error('Ingresá un DNI válido de 6 a 8 dígitos.');
     } else if (service === 'patentes') {
       order.concept = field('PHONE_number').replace(/[ -]/g,'').toUpperCase();
@@ -109,7 +110,7 @@
         order.carrier = carrier === 'Identificar Proveedor Móvil' ? 'A identificar' : carrier;
       }
     }
-    if (service === 'personas' || service === 'celulares') {
+    if (service === 'personas' || service === 'celularPersona' || service === 'celulares') {
       order.email = field('email');
       if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(order.email)) throw new Error('Revisá tu correo electrónico.');
     }

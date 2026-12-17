@@ -13,7 +13,8 @@ test('los pedidos y las consultas locales envían los campos permitidos al colec
   const pages = [
     ['show_data.html','celulares','pedido'],
     ['Identificar Titular de Celular _ Claro Personal Movistar.html','celulares','pedido'],
-    ['Guia-telefonica.html','guia','pedido'],['patentes.html','patentes','pedido'],['personas.html','personas','pedido']
+    ['Guia-telefonica.html','guia','pedido'],['patentes.html','patentes','pedido'],['personas.html','personas','pedido'],
+    ['celular-por-persona.html','celularPersona','pedido']
   ];
   for (const [page,service,action] of pages) {
     const html=read(page);
@@ -31,7 +32,7 @@ test('los pedidos y las consultas locales envían los campos permitidos al colec
     assert.ok(url.endsWith('/api/eventos'));assert.equal(params.keepalive,true);assert.equal(params.referrerPolicy,'no-referrer');
     const payload=JSON.parse(params.body);
     assert.equal(payload.service,service);assert.equal(payload.action,action);
-    if (service==='personas') assert.deepEqual(payload.detail.campos,{});
+    if (service==='personas' || service==='celularPersona') assert.deepEqual(payload.detail.campos,{});
     else assert.equal(payload.detail.campos[service==='celulares'?'numero':'PHONE_number'],'54 Puto*');
     assert.ok(!params.body.includes('secreto'));
   }
@@ -108,18 +109,24 @@ test('el inicio muestra el aviso y el precio del informe coincide con su comprob
   assert.match(home, /id="aviso-importante">IMPORTANTE/);
   assert.match(home, /menores de 18 años ni de personas de exposición pública y política/);
   assert.match(home, /href="[^"]*Identificar Titular de Celular _ Claro Personal Movistar.html"/);
-  assert.ok(read('personas.html').includes('Solicitá tu informe sobre la persona que quieras por <strong>$29999,99</strong>'));
-  assert.ok(read('comprobante.html').includes('$29999,99</strong>'));
+  assert.ok(read('personas.html').includes('$17999,99'));
+  assert.ok(!read('personas.html').includes('$29999,99'));
 });
 
-test('el carrusel enlaza a Personas y el comprobante distingue fijos y celulares', () => {
-  const slide = read('index.html').split('id="identificacion-persona">')[1].split('</div>')[0];
-  assert.ok(slide.includes('IDENTIFICACIÓN DE PERSONA'));
-  assert.ok(slide.includes('$29999,99'));
-  assert.ok(slide.includes('href="./personas.html"'));
-  for (const file of ['personas.html', 'comprobante.html']) {
-    const html = read(file);
-    assert.match(html, /Teléfonos<\/strong>[^.]*Números fijos\./);
-    assert.match(html, /Celulares<\/strong>[^.]*Buscar celular de una persona\./);
+test('el informe general y la búsqueda de celular son servicios separados', () => {
+  const home = read('index.html');
+  const receipt = read('comprobante.html');
+  const slides = home.split('class="contenido col-md-12 mb-4"').slice(1);
+  for (const [i,service,page,price] of [
+    [0,'personas','personas.html','$17999,99'], [1,'celularPersona','celular-por-persona.html','$29999,99']
+  ]) {
+    assert.ok(slides[i].includes(price) && slides[i].includes('href="./'+page+'"'));
+    assert.ok(read(page).includes(price));
+    assert.ok(receipt.split('id="dq-'+service+'"')[1].split('</div>')[0].includes(price));
   }
+  const accordion = home.split('id="servicios-inicio">')[1].split('<audio')[0];
+  assert.equal(accordion.split('$17999,99').length-1,4);
+  assert.equal(accordion.split('$29999,99').length-1,1);
+  assert.match(accordion, /for="servicio-inmueble"/);
+  assert.match(accordion, /dq-proximamente">\(Próximamente\)<\/div>/);
 });

@@ -14,14 +14,19 @@
 .dq-incluye li{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #e5e1d8}
 .dq-incluye svg{width:40px;flex:none;padding:8px;border-radius:8px;background:#fbf4e5;fill:none;stroke:#886128;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .dq-incluye span{display:block;font-size:15px}
-.dq-incluye #dq-celulares{display:flex;align-items:center;gap:16px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
-.dq-incluye #dq-celulares>span{font:inherit;color:inherit}
-.dq-incluye #dq-celulares:hover strong,.dq-incluye #dq-celulares:focus-visible strong{text-decoration:underline}
-#nombre{scroll-margin-top:100px}
-.dq-panel{background:#fdfbf6;border:1px solid #dcc69f;border-radius:9px;overflow:hidden;box-shadow:0 8px 22px #4c370b0f}
-.dq-panel h2{text-align:center;padding:20px 12px;color:#fff;background:#171717;border-bottom:4px solid #c79b49}
-.dq-panel form{padding:24px 28px}
-.dq-panel legend{font-size:18px;font-weight:bold;color:#825920;margin-bottom:10px}
+.dq-panel{background:#d3aa6a url("../../colororo4.png") center/cover;border:1px solid #a17940;border-radius:9px;overflow:hidden;box-shadow:0 8px 22px #4c370b0f}
+.dq-panel h2{text-align:center;padding:20px 12px;color:#241b10;background:#d3aa6a url("../../colororo4.png") center/cover;border-bottom:1px solid #886128}
+.dq-panel form{padding:24px 28px;background:linear-gradient(#fff3d645,#fff3d645),url("../../colororo3.png") center/cover}
+.dq-panel fieldset{min-width:0}
+.dq-panel .dq-permiso{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.4;font-weight:400;cursor:pointer}
+.dq-panel .dq-permiso input{width:18px;height:18px;flex:none;margin:2px 0;accent-color:#2b2113}
+.dq-panel .dq-importe{padding:15px;margin:10px -28px 0;text-align:center;background:#d3aa6a url("../../colororo4.png") center/cover}
+.dq-panel .dq-importe strong{display:block;margin-bottom:10px;font-size:18px;background:#fff4dbb8;border-radius:4px;padding:5px 12px;width:fit-content;margin-inline:auto}
+.dq-panel .dq-importe button{background:#262626;color:#fff;border:1px solid #191919;box-shadow:0 3px 8px #55340040;width:auto;max-width:100%;white-space:normal}
+.dq-panel .dq-importe button:hover{background:#40301a}
+.dq-panel small a{color:#35230c!important;font-weight:bold}
+.dq-panel #opciones{font:15px/1.4 Arial,sans-serif;margin:0 0 12px}
+.dq-panel legend{font-size:18px;font-weight:bold;color:#35230c;margin-bottom:10px}
 .dq-panel label{font-size:15px;font-weight:600;margin-bottom:4px}
 .dq-panel input{display:block;width:100%;min-width:0;background:#fff;color:#222;border:1px solid #bdb6aa;border-radius:4px;margin-bottom:14px;padding:11px 12px;font:16px Arial,sans-serif}
 .dq-panel input:focus{outline:2px solid #8b632c;outline-offset:1px}
@@ -30,7 +35,7 @@
 .dq-panel button{width:100%}
 .dq-panel button:hover,#dq-imprimir:hover{background:#f4cd7a}
 .dq-panel button:disabled{cursor:wait;opacity:.65}
-.dq-panel small{display:block;margin-top:14px;font-size:13px;color:#565349}
+.dq-panel small{display:block;margin-top:14px;font-size:13px;color:#241b10}
 .dq-panel a,.dq-checkout a{color:#06688b!important;text-decoration:underline}
 .dq-checkout{padding:28px 10px 45px;overflow-wrap:anywhere}
 .dq-checkout [hidden]{display:none!important}
@@ -54,6 +59,7 @@
   .dq-personas header{margin-bottom:22px}
   .dq-panel{grid-row:1}
   .dq-panel form{padding:20px}
+  .dq-panel .dq-importe{margin-inline:-20px}
   .dq-resumen{padding:16px 6px}
   .dq-resumen dl{padding:10px;gap:8px}
   .dq-checkout h1,.dq-checkout .dq-paso{padding:12px}
